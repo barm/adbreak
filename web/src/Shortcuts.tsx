@@ -12,7 +12,7 @@ export const HELP: [string, string][] = [
   [", .", "one frame"],
   ["I O", "mark a new label's start and end here, in either order; with a label selected, move its edge here"],
   ["[ ]", "mark a stretch's start and end here, in either order, for X or ⌫; with one chosen, move that end"],
-  ["A", "accept the selected suggestion as a label"],
+  ["A", "accept the selected suggestion as a label, of the kind it suggests (a commercial break if it has none)"],
   ["S", "split the selected label at the playhead: say, an ad read at the end of a break"],
   ["1 – 6", "set the selected label's kind: 1 commercial break, 2 double box, 3 ad read, 4 bumper, 5 credits, 6 paid programming"],
   ["K", "cycle the selected label's kind through those"],
