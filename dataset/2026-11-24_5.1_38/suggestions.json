@@ -650,35 +650,30 @@
     },
     {
       "name": "model",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 16 training recordings, in its training",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
       "breaks": [
         {
           "start": 0.0,
-          "end": 87.0,
+          "end": 91.0,
           "kind": "ad"
         },
         {
-          "start": 92.0,
-          "end": 94.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 94.0,
-          "end": 109.0,
+          "start": 91.0,
+          "end": 126.0,
           "kind": "ad_read"
         },
         {
-          "start": 109.0,
-          "end": 111.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 165.0,
-          "end": 170.0,
+          "start": 164.0,
+          "end": 169.0,
           "kind": "ad_read"
         },
         {
-          "start": 186.0,
+          "start": 169.0,
+          "end": 184.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 184.0,
           "end": 191.0,
           "kind": "ad_read"
         },
@@ -688,109 +683,129 @@
           "kind": "bumper"
         },
         {
-          "start": 227.0,
-          "end": 229.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 229.0,
-          "end": 267.0,
+          "start": 228.0,
+          "end": 266.0,
           "kind": "ad_read"
         },
         {
-          "start": 355.0,
+          "start": 354.0,
+          "end": 367.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 378.0,
           "end": 391.0,
           "kind": "ad_read"
         },
         {
-          "start": 408.0,
-          "end": 413.0,
+          "start": 407.0,
+          "end": 414.0,
           "kind": "ad_read"
         },
         {
-          "start": 422.0,
-          "end": 592.98,
+          "start": 414.0,
+          "end": 554.05,
           "kind": "ad"
+        },
+        {
+          "start": 569.0,
+          "end": 592.98,
+          "kind": "ad_read"
         },
         {
           "start": 592.98,
-          "end": 607.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 713.0,
-          "end": 775.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 801.0,
-          "end": 807.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 909.0,
-          "end": 916.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 959.0,
-          "end": 968.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 991.0,
-          "end": 998.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 1011.0,
-          "end": 1013.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 1013.0,
-          "end": 1025.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1044.0,
-          "end": 1051.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1104.0,
-          "end": 1109.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1112.0,
-          "end": 1121.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 1138.0,
-          "end": 1197.28,
+          "end": 674.5,
           "kind": "ad"
         },
         {
-          "start": 1233.0,
-          "end": 1239.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1289.0,
-          "end": 1301.0,
+          "start": 713.0,
+          "end": 737.0,
           "kind": "bumper"
         },
         {
-          "start": 1301.0,
+          "start": 737.0,
+          "end": 754.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 754.0,
+          "end": 765.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 765.0,
+          "end": 772.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 772.0,
+          "end": 774.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 908.0,
+          "end": 914.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 941.0,
+          "end": 944.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 960.0,
+          "end": 967.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 984.0,
+          "end": 988.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1009.0,
+          "end": 1021.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1043.0,
+          "end": 1052.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1103.0,
+          "end": 1108.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1108.0,
+          "end": 1123.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1137.0,
+          "end": 1258.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1275.0,
+          "end": 1299.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1299.0,
           "end": 1317.0,
           "kind": "ad_read"
         },
         {
-          "start": 1452.0,
-          "end": 1468.0,
+          "start": 1317.0,
+          "end": 1323.0,
           "kind": "bumper"
+        },
+        {
+          "start": 1442.0,
+          "end": 1451.0,
+          "kind": "ad_read"
         },
         {
           "start": 1470.0,
@@ -799,58 +814,53 @@
         },
         {
           "start": 1632.51,
-          "end": 1641.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 1641.0,
-          "end": 1655.0,
+          "end": 1646.0,
           "kind": "ad_read"
         },
         {
-          "start": 1840.0,
-          "end": 1843.0,
+          "start": 1646.0,
+          "end": 1665.0,
           "kind": "bumper"
         },
         {
-          "start": 1847.0,
-          "end": 1849.0,
+          "start": 1828.0,
+          "end": 1839.0,
           "kind": "bumper"
         },
         {
-          "start": 1849.0,
-          "end": 1861.0,
+          "start": 1839.0,
+          "end": 1850.0,
           "kind": "ad_read"
         },
         {
-          "start": 1861.0,
-          "end": 1866.0,
+          "start": 1850.0,
+          "end": 1856.0,
           "kind": "bumper"
         },
         {
-          "start": 2031.0,
-          "end": 2042.0,
+          "start": 1856.0,
+          "end": 1865.0,
           "kind": "ad_read"
         },
         {
-          "start": 2049.0,
-          "end": 2062.0,
-          "kind": "credits"
+          "start": 2029.0,
+          "end": 2044.0,
+          "kind": "ad_read"
         },
         {
-          "start": 2066.0,
+          "start": 2067.0,
           "end": 2245.5,
           "kind": "ad"
-        },
-        {
-          "start": 2245.5,
-          "end": 2250.0,
-          "kind": "bumper"
         },
         {
           "start": 2308.5,
           "end": 2441.5,
           "kind": "ad"
+        },
+        {
+          "start": 2558.0,
+          "end": 2565.0,
+          "kind": "bumper"
         },
         {
           "start": 2845.5,
@@ -868,9 +878,9 @@
           "kind": "ad"
         },
         {
-          "start": 3374.0,
+          "start": 3376.0,
           "end": 3383.0,
-          "kind": "bumper"
+          "kind": "credits"
         },
         {
           "start": 3770.5,
@@ -878,18 +888,18 @@
           "kind": "ad"
         },
         {
-          "start": 3998.0,
-          "end": 4002.0,
+          "start": 3996.0,
+          "end": 4005.0,
           "kind": "bumper"
         },
         {
-          "start": 4160.0,
-          "end": 4186.0,
+          "start": 4161.0,
+          "end": 4185.0,
           "kind": "credits"
         },
         {
           "start": 4186.0,
-          "end": 4250.0,
+          "end": 4249.0,
           "kind": "ad"
         },
         {
@@ -908,17 +918,17 @@
           "kind": "ad"
         },
         {
-          "start": 5959.0,
-          "end": 5996.0,
+          "start": 5958.0,
+          "end": 6000.0,
           "kind": "credits"
         },
         {
-          "start": 6002.0,
+          "start": 6003.0,
           "end": 6048.5,
           "kind": "ad"
         },
         {
-          "start": 6491.0,
+          "start": 6492.0,
           "end": 6586.0,
           "kind": "ad"
         },
@@ -933,17 +943,22 @@
           "kind": "ad"
         },
         {
-          "start": 7767.0,
+          "start": 7768.0,
           "end": 7782.66,
           "kind": "credits"
         },
         {
-          "start": 8508.0,
+          "start": 7893.0,
+          "end": 7899.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 8506.0,
           "end": 8632.61,
           "kind": "ad"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "3a3f1dc4a41346f7"
     },
     {
       "name": "model-new-network",

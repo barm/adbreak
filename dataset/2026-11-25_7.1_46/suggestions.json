@@ -51,15 +51,20 @@
     },
     {
       "name": "model",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 16 training recordings, in its training",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
       "breaks": [
         {
           "start": 116.81,
           "end": 403.9,
           "kind": "ad"
+        },
+        {
+          "start": 439.0,
+          "end": 448.0,
+          "kind": "ad_read"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "3a3f1dc4a41346f7"
     },
     {
       "name": "model-new-network",

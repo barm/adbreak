@@ -357,7 +357,7 @@
     },
     {
       "name": "model",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 16 training recordings, held out",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, held out",
       "breaks": [
         {
           "start": 0.0,
@@ -365,14 +365,19 @@
           "kind": "ad"
         },
         {
-          "start": 49.0,
-          "end": 72.0,
+          "start": 47.0,
+          "end": 75.0,
           "kind": "credits"
         },
         {
           "start": 83.5,
           "end": 235.35,
           "kind": "ad"
+        },
+        {
+          "start": 596.0,
+          "end": 603.0,
+          "kind": "ad_read"
         },
         {
           "start": 1134.02,
@@ -400,12 +405,17 @@
           "kind": "ad"
         },
         {
+          "start": 3793.0,
+          "end": 3801.01,
+          "kind": "bumper"
+        },
+        {
           "start": 3801.01,
           "end": 3845.16,
           "kind": "ad"
         },
         {
-          "start": 4423.0,
+          "start": 4421.0,
           "end": 4595.81,
           "kind": "ad"
         },
@@ -420,24 +430,24 @@
           "kind": "ad"
         },
         {
-          "start": 6015.0,
+          "start": 6013.0,
           "end": 6219.66,
           "kind": "ad"
         },
         {
-          "start": 6529.0,
+          "start": 6557.55,
           "end": 6710.7,
           "kind": "ad"
+        },
+        {
+          "start": 7336.0,
+          "end": 7342.0,
+          "kind": "ad_read"
         },
         {
           "start": 7388.0,
           "end": 7455.01,
           "kind": "ad"
-        },
-        {
-          "start": 8166.0,
-          "end": 8171.0,
-          "kind": "ad_read"
         },
         {
           "start": 8249.0,
@@ -455,16 +465,21 @@
           "kind": "ad"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "3a3f1dc4a41346f7"
     },
     {
       "name": "model-new-network",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 13 training recordings from other networks, held out",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 14 training recordings from other networks, held out",
       "breaks": [
         {
           "start": 0.0,
           "end": 30.5,
           "kind": "ad"
+        },
+        {
+          "start": 66.0,
+          "end": 77.0,
+          "kind": "ad_read"
         },
         {
           "start": 83.5,
@@ -518,7 +533,7 @@
         },
         {
           "start": 6037.36,
-          "end": 6219.66,
+          "end": 6220.0,
           "kind": "ad"
         },
         {
@@ -527,18 +542,18 @@
           "kind": "ad"
         },
         {
-          "start": 7388.0,
+          "start": 7418.5,
           "end": 7455.01,
           "kind": "ad"
         },
         {
-          "start": 8165.0,
+          "start": 8166.0,
           "end": 8172.0,
           "kind": "ad_read"
         },
         {
-          "start": 8248.0,
-          "end": 8265.0,
+          "start": 8247.0,
+          "end": 8266.0,
           "kind": "ad_read"
         },
         {
@@ -552,7 +567,7 @@
           "kind": "ad"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "7699a46d01177d2b"
     },
     {
       "name": "recorder",

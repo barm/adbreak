@@ -422,7 +422,7 @@
     },
     {
       "name": "model",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 16 training recordings, held out",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, held out",
       "breaks": [
         {
           "start": 0.0,
@@ -430,12 +430,7 @@
           "kind": "ad"
         },
         {
-          "start": 161.0,
-          "end": 170.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 293.0,
+          "start": 296.0,
           "end": 306.66,
           "kind": "ad_read"
         },
@@ -446,27 +441,32 @@
         },
         {
           "start": 487.35,
-          "end": 503.0,
+          "end": 507.0,
           "kind": "ad_read"
         },
         {
-          "start": 572.0,
-          "end": 576.0,
+          "start": 549.0,
+          "end": 554.0,
           "kind": "ad_read"
         },
         {
           "start": 966.72,
-          "end": 1152.0,
+          "end": 1153.0,
           "kind": "ad"
         },
         {
-          "start": 1152.0,
+          "start": 1153.0,
           "end": 1163.0,
           "kind": "ad_read"
         },
         {
-          "start": 1320.0,
-          "end": 1326.0,
+          "start": 1259.0,
+          "end": 1264.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1316.0,
+          "end": 1328.0,
           "kind": "ad_read"
         },
         {
@@ -475,108 +475,83 @@
           "kind": "ad"
         },
         {
-          "start": 1517.0,
-          "end": 1533.0,
+          "start": 1520.0,
+          "end": 1532.0,
           "kind": "ad_read"
         },
         {
-          "start": 1575.0,
-          "end": 1581.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1677.0,
+          "start": 1679.0,
           "end": 1684.0,
           "kind": "ad_read"
         },
         {
-          "start": 1696.0,
-          "end": 1708.0,
+          "start": 1710.0,
+          "end": 1726.0,
           "kind": "ad_read"
         },
         {
-          "start": 1713.0,
-          "end": 1727.0,
+          "start": 1789.0,
+          "end": 1800.0,
           "kind": "ad_read"
         },
         {
-          "start": 1840.0,
-          "end": 1847.0,
+          "start": 1841.0,
+          "end": 1851.0,
           "kind": "ad_read"
         },
         {
-          "start": 1894.0,
-          "end": 1910.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1924.0,
+          "start": 1931.0,
           "end": 1936.0,
           "kind": "ad_read"
         },
         {
-          "start": 1947.0,
-          "end": 1965.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 1999.0,
+          "start": 1998.0,
           "end": 2013.76,
           "kind": "ad_read"
         },
         {
           "start": 2013.76,
-          "end": 2164.0,
+          "end": 2194.51,
           "kind": "ad"
         },
         {
           "start": 2194.51,
-          "end": 2209.0,
+          "end": 2211.0,
           "kind": "ad_read"
         },
         {
-          "start": 2253.0,
-          "end": 2267.0,
+          "start": 2242.0,
+          "end": 2263.0,
           "kind": "ad_read"
         },
         {
-          "start": 2274.0,
-          "end": 2281.0,
+          "start": 2297.0,
+          "end": 2307.0,
           "kind": "ad_read"
         },
         {
-          "start": 2291.0,
-          "end": 2319.0,
+          "start": 2377.0,
+          "end": 2388.0,
           "kind": "ad_read"
         },
         {
-          "start": 2361.0,
-          "end": 2368.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 2378.0,
-          "end": 2386.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 2477.0,
+          "start": 2476.0,
           "end": 2485.0,
           "kind": "ad_read"
         },
         {
-          "start": 2497.0,
+          "start": 2501.0,
           "end": 2512.0,
           "kind": "ad_read"
         },
         {
-          "start": 2523.0,
+          "start": 2520.0,
           "end": 2540.0,
           "kind": "ad_read"
         },
         {
-          "start": 2587.0,
-          "end": 2603.0,
+          "start": 2588.0,
+          "end": 2600.0,
           "kind": "ad_read"
         },
         {
@@ -586,27 +561,32 @@
         },
         {
           "start": 2704.0,
-          "end": 2722.0,
+          "end": 2720.0,
           "kind": "ad_read"
         },
         {
-          "start": 2787.0,
-          "end": 2799.0,
+          "start": 2789.0,
+          "end": 2793.0,
           "kind": "ad_read"
         },
         {
-          "start": 2810.0,
-          "end": 2824.0,
+          "start": 2816.0,
+          "end": 2823.0,
           "kind": "ad_read"
         },
         {
-          "start": 2835.0,
-          "end": 2868.0,
+          "start": 2849.0,
+          "end": 2877.0,
           "kind": "ad_read"
         },
         {
-          "start": 2894.0,
-          "end": 2928.0,
+          "start": 2892.0,
+          "end": 2902.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2918.0,
+          "end": 2931.0,
           "kind": "ad_read"
         },
         {
@@ -615,9 +595,14 @@
           "kind": "ad"
         },
         {
-          "start": 3130.0,
+          "start": 3129.0,
           "end": 3134.0,
           "kind": "ad_read"
+        },
+        {
+          "start": 3147.0,
+          "end": 3154.0,
+          "kind": "double_box"
         },
         {
           "start": 3341.3,
@@ -625,23 +610,8 @@
           "kind": "ad"
         },
         {
-          "start": 3502.12,
-          "end": 3507.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 3524.0,
-          "end": 3526.0,
-          "kind": "bumper"
-        },
-        {
-          "start": 3531.0,
-          "end": 3543.0,
-          "kind": "credits"
-        },
-        {
-          "start": 3543.0,
-          "end": 3560.0,
+          "start": 3530.0,
+          "end": 3558.0,
           "kind": "ad_read"
         },
         {
@@ -650,13 +620,13 @@
           "kind": "ad"
         },
         {
-          "start": 3771.0,
+          "start": 3767.66,
           "end": 3792.0,
           "kind": "ad_read"
         },
         {
-          "start": 4019.0,
-          "end": 4027.0,
+          "start": 4012.0,
+          "end": 4028.0,
           "kind": "ad_read"
         },
         {
@@ -665,24 +635,19 @@
           "kind": "ad"
         },
         {
-          "start": 4560.0,
-          "end": 4568.0,
+          "start": 4609.0,
+          "end": 4642.0,
           "kind": "ad_read"
         },
         {
-          "start": 4606.0,
-          "end": 4640.0,
+          "start": 4759.0,
+          "end": 4763.0,
           "kind": "ad_read"
         },
         {
-          "start": 4901.0,
-          "end": 4907.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 4961.0,
-          "end": 4975.0,
-          "kind": "ad_read"
+          "start": 5023.0,
+          "end": 5029.26,
+          "kind": "credits"
         },
         {
           "start": 5029.26,
@@ -690,33 +655,43 @@
           "kind": "ad"
         },
         {
-          "start": 5383.0,
-          "end": 5391.0,
+          "start": 5284.0,
+          "end": 5299.0,
           "kind": "ad_read"
         },
         {
-          "start": 5464.0,
-          "end": 5471.0,
+          "start": 5385.0,
+          "end": 5390.0,
           "kind": "ad_read"
         },
         {
           "start": 5481.0,
-          "end": 5495.0,
+          "end": 5494.0,
           "kind": "ad_read"
         },
         {
-          "start": 5503.0,
-          "end": 5513.0,
+          "start": 5504.0,
+          "end": 5512.0,
           "kind": "ad_read"
         },
         {
           "start": 5521.66,
-          "end": 5706.0,
+          "end": 5709.0,
           "kind": "ad"
         },
         {
+          "start": 5736.0,
+          "end": 5743.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5784.0,
+          "end": 5792.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 5828.0,
-          "end": 5837.0,
+          "end": 5836.0,
           "kind": "ad_read"
         },
         {
@@ -725,63 +700,48 @@
           "kind": "ad_read"
         },
         {
-          "start": 5868.0,
-          "end": 5876.0,
+          "start": 5861.0,
+          "end": 5878.0,
           "kind": "ad_read"
         },
         {
           "start": 5885.76,
-          "end": 6025.0,
+          "end": 6051.56,
           "kind": "ad"
         },
         {
-          "start": 6074.0,
+          "start": 6080.0,
           "end": 6093.0,
           "kind": "ad_read"
         },
         {
-          "start": 6211.0,
-          "end": 6221.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 6310.0,
+          "start": 6312.0,
           "end": 6321.0,
           "kind": "ad_read"
         },
         {
-          "start": 6342.0,
-          "end": 6347.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 6362.0,
+          "start": 6353.0,
           "end": 6372.0,
           "kind": "ad_read"
         },
         {
-          "start": 6414.0,
-          "end": 6423.0,
+          "start": 6413.0,
+          "end": 6418.0,
           "kind": "ad_read"
         },
         {
-          "start": 6461.0,
-          "end": 6466.0,
+          "start": 6458.0,
+          "end": 6468.0,
           "kind": "ad_read"
         },
         {
           "start": 6481.0,
-          "end": 6502.0,
+          "end": 6488.0,
           "kind": "ad_read"
         },
         {
           "start": 6561.0,
-          "end": 6580.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 6597.0,
-          "end": 6601.0,
+          "end": 6569.0,
           "kind": "ad_read"
         },
         {
@@ -791,7 +751,7 @@
         },
         {
           "start": 6783.0,
-          "end": 6797.0,
+          "end": 6793.0,
           "kind": "ad_read"
         },
         {
@@ -800,74 +760,64 @@
           "kind": "ad"
         },
         {
-          "start": 7229.0,
-          "end": 7234.0,
+          "start": 7289.0,
+          "end": 7315.0,
           "kind": "ad_read"
         },
         {
-          "start": 7274.0,
-          "end": 7278.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 7286.0,
-          "end": 7311.0,
-          "kind": "ad_read"
-        },
-        {
-          "start": 7578.0,
+          "start": 7579.0,
           "end": 7588.0,
           "kind": "ad_read"
         },
         {
+          "start": 7950.0,
+          "end": 7960.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 7987.0,
+          "end": 8023.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 8061.25,
-          "end": 8265.0,
+          "end": 8269.0,
           "kind": "ad"
         },
         {
-          "start": 8265.0,
+          "start": 8269.0,
           "end": 8279.0,
           "kind": "ad_read"
         },
         {
-          "start": 8286.0,
+          "start": 8284.0,
           "end": 8299.0,
           "kind": "credits"
         },
         {
-          "start": 8473.0,
-          "end": 8478.0,
+          "start": 8299.0,
+          "end": 8307.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8663.0,
+          "end": 8668.0,
           "kind": "double_box"
         },
         {
-          "start": 8537.0,
-          "end": 8542.0,
-          "kind": "double_box"
-        },
-        {
-          "start": 8600.0,
-          "end": 8611.0,
-          "kind": "double_box"
-        },
-        {
-          "start": 8660.0,
-          "end": 8674.0,
-          "kind": "double_box"
-        },
-        {
-          "start": 8684.0,
-          "end": 8695.0,
-          "kind": "double_box"
-        },
-        {
-          "start": 8904.0,
-          "end": 8919.0,
+          "start": 8906.0,
+          "end": 8920.0,
           "kind": "bumper"
         },
         {
-          "start": 8924.0,
+          "start": 8926.0,
           "end": 8940.0,
           "kind": "ad_read"
+        },
+        {
+          "start": 8941.0,
+          "end": 8955.96,
+          "kind": "credits"
         },
         {
           "start": 8955.96,
@@ -876,32 +826,52 @@
         },
         {
           "start": 9092.21,
+          "end": 9098.0,
+          "kind": "credits"
+        },
+        {
+          "start": 9098.0,
           "end": 9111.0,
           "kind": "ad_read"
         },
         {
-          "start": 9126.0,
-          "end": 9139.0,
+          "start": 9120.0,
+          "end": 9134.0,
           "kind": "ad_read"
         },
         {
-          "start": 9171.0,
-          "end": 9175.0,
+          "start": 9167.0,
+          "end": 9176.0,
           "kind": "ad_read"
         },
         {
           "start": 9190.0,
-          "end": 9195.0,
+          "end": 9193.0,
           "kind": "bumper"
         },
         {
-          "start": 9356.0,
-          "end": 9374.0,
+          "start": 9274.0,
+          "end": 9288.0,
+          "kind": "credits"
+        },
+        {
+          "start": 9288.0,
+          "end": 9298.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9327.0,
+          "end": 9344.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9357.0,
+          "end": 9376.0,
           "kind": "ad_read"
         },
         {
           "start": 9379.1,
-          "end": 9474.0,
+          "end": 9478.0,
           "kind": "ad"
         },
         {
@@ -915,11 +885,11 @@
           "kind": "ad"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "3a3f1dc4a41346f7"
     },
     {
       "name": "model-new-network",
-      "detail": "adbreak-model inputs (rust-v1), trained on the 14 training recordings from other networks, held out",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 16 training recordings from other networks, held out",
       "breaks": [
         {
           "start": 0.0,
@@ -932,9 +902,24 @@
           "kind": "ad"
         },
         {
+          "start": 487.35,
+          "end": 506.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 966.72,
-          "end": 1152.0,
+          "end": 1155.0,
           "kind": "ad"
+        },
+        {
+          "start": 1155.0,
+          "end": 1163.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1319.0,
+          "end": 1326.0,
+          "kind": "ad_read"
         },
         {
           "start": 1344.31,
@@ -942,9 +927,44 @@
           "kind": "ad"
         },
         {
+          "start": 1521.0,
+          "end": 1531.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1711.0,
+          "end": 1723.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1841.0,
+          "end": 1853.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1998.0,
+          "end": 2013.76,
+          "kind": "ad_read"
+        },
+        {
           "start": 2013.76,
           "end": 2194.51,
           "kind": "ad"
+        },
+        {
+          "start": 2194.51,
+          "end": 2211.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2380.0,
+          "end": 2385.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2521.0,
+          "end": 2540.0,
+          "kind": "ad_read"
         },
         {
           "start": 2611.06,
@@ -952,9 +972,34 @@
           "kind": "ad"
         },
         {
+          "start": 2706.0,
+          "end": 2720.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2852.0,
+          "end": 2863.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2871.0,
+          "end": 2877.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 2938.1,
           "end": 3124.55,
           "kind": "ad"
+        },
+        {
+          "start": 3129.0,
+          "end": 3133.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3149.0,
+          "end": 3153.0,
+          "kind": "double_box"
         },
         {
           "start": 3341.3,
@@ -962,13 +1007,8 @@
           "kind": "ad"
         },
         {
-          "start": 3532.0,
-          "end": 3543.0,
-          "kind": "credits"
-        },
-        {
-          "start": 3552.0,
-          "end": 3559.0,
+          "start": 3530.0,
+          "end": 3558.0,
           "kind": "ad_read"
         },
         {
@@ -977,9 +1017,24 @@
           "kind": "ad"
         },
         {
+          "start": 3767.66,
+          "end": 3796.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 4015.0,
+          "end": 4026.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 4289.7,
           "end": 4455.8,
           "kind": "ad"
+        },
+        {
+          "start": 4611.0,
+          "end": 4628.0,
+          "kind": "ad_read"
         },
         {
           "start": 5029.26,
@@ -987,9 +1042,29 @@
           "kind": "ad"
         },
         {
+          "start": 5285.0,
+          "end": 5297.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5487.0,
+          "end": 5491.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 5521.66,
-          "end": 5707.0,
+          "end": 5709.0,
           "kind": "ad"
+        },
+        {
+          "start": 5785.0,
+          "end": 5791.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5867.0,
+          "end": 5876.0,
+          "kind": "ad_read"
         },
         {
           "start": 5885.76,
@@ -997,8 +1072,18 @@
           "kind": "ad"
         },
         {
-          "start": 6083.0,
-          "end": 6090.0,
+          "start": 6082.0,
+          "end": 6091.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 6354.0,
+          "end": 6367.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 6561.0,
+          "end": 6568.0,
           "kind": "ad_read"
         },
         {
@@ -1007,14 +1092,74 @@
           "kind": "ad"
         },
         {
+          "start": 6784.0,
+          "end": 6788.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 6840.16,
           "end": 6900.91,
           "kind": "ad"
         },
         {
+          "start": 7185.0,
+          "end": 7194.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 7297.0,
+          "end": 7313.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 7581.0,
+          "end": 7587.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 7987.0,
+          "end": 8020.0,
+          "kind": "ad_read"
+        },
+        {
           "start": 8061.25,
-          "end": 8268.0,
+          "end": 8266.0,
           "kind": "ad"
+        },
+        {
+          "start": 8266.0,
+          "end": 8272.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8289.0,
+          "end": 8297.0,
+          "kind": "credits"
+        },
+        {
+          "start": 8297.0,
+          "end": 8307.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8332.0,
+          "end": 8338.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8436.0,
+          "end": 8443.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8447.0,
+          "end": 8453.0,
+          "kind": "credits"
+        },
+        {
+          "start": 8928.0,
+          "end": 8939.0,
+          "kind": "ad_read"
         },
         {
           "start": 8955.96,
@@ -1022,13 +1167,38 @@
           "kind": "ad"
         },
         {
-          "start": 9099.0,
-          "end": 9108.0,
+          "start": 9092.21,
+          "end": 9100.0,
+          "kind": "credits"
+        },
+        {
+          "start": 9100.0,
+          "end": 9111.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9123.0,
+          "end": 9130.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9288.0,
+          "end": 9299.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9327.0,
+          "end": 9342.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9357.0,
+          "end": 9379.1,
           "kind": "ad_read"
         },
         {
           "start": 9379.1,
-          "end": 9467.0,
+          "end": 9473.0,
           "kind": "ad"
         },
         {
@@ -1038,16 +1208,16 @@
         },
         {
           "start": 10428.85,
-          "end": 10559.5,
+          "end": 10580.5,
           "kind": "ad"
         },
         {
-          "start": 10587.0,
+          "start": 10605.0,
           "end": 10640.86,
           "kind": "ad"
         }
       ],
-      "trained_on": "c79e0e172a971732"
+      "trained_on": "7699a46d01177d2b"
     },
     {
       "name": "recorder",
