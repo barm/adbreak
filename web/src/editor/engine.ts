@@ -624,7 +624,14 @@ export function createEngine(env) {
         break;
       }
       case "a": case "A":
-        if (sel && sel.source) { const s = S.sources.find((x) => x.name === sel.source).breaks[sel.i]; addBreak(s.start, s.end); }
+        if (sel && sel.source) {
+          // The suggestion's own kind (the model's double boxes, ad reads, credits…); one without a kind, as Comskip's,
+          // is a commercial break.
+          const s = S.sources.find((x) => x.name === sel.source).breaks[sel.i];
+          const kind = KINDS.includes(s.kind) ? s.kind : "ad";
+          addBreak(s.start, s.end, kind);
+          status(`accepted: ${KIND_NAME[kind]}`);
+        }
         else status("select a suggestion on the timeline first", true);
         break;
       case "s": case "S":
