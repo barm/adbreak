@@ -99,7 +99,9 @@ in well under a second, with no decoding. Sent with the recording (below), they 
 ## Building the dataset
 
 ```sh
-cargo install --path rust/crates/adbreak-cli
+# Builds and installs adbreak, then signs it with your Apple Development identity (if any), so macOS privacy
+# grants such as Network Volumes (a media store on a NAS) survive reinstalls. See the script for its settings.
+scripts/install.sh
 
 # All at once: import, the automatic sources, the model's inputs and its draft (the steps below).
 adbreak ingest /path/to/export
