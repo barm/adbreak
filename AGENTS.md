@@ -22,6 +22,9 @@ data or commit messages. A recording's source is `"recorder"`.
     `#![forbid(unsafe_code)]`; keep it that way.
   - `crates/adbreak-labels` dataset format and `score`; `crates/adbreak-cli` the `adbreak` command (`import`,
     `suggest`, `features`, `label`, `eval`); macOS, decoding through barm/avkit (pinned by rev). No ffmpeg.
+    Install with `scripts/install.sh`, not a bare `cargo install`: it signs the binary with a development
+    identity and a fixed identifier (`ADBREAK_SIGN_ID`), so macOS privacy grants (Network Volumes for a media store
+    on a network share) survive reinstalls. Ad-hoc signed, reads from the share hang rather than fail.
   - New self-contained functionality gets its own crate.
 - `ml/` Python (uv): `features`/`baseline`/`fusion` (experiments on Python-computed features), `evaluate` and
   `export` (the shipped model, on the Rust-computed `rust-v1` features, and `full-v1` from the full-resolution recording where ingest had it). See `ml/README.md`.
