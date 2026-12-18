@@ -44,7 +44,7 @@ enum Cmd {
         cmd: DatasetCmd,
     },
     /// Add a recording from an import directory: `recording.json` (adbreak_labels::Recording), `media.mp4` (a
-    /// fragmented MP4, HEVC and AAC), and optionally `captions.vtt`, `suggestions.json` and
+    /// fragmented MP4, HEVC and AAC; may be a symbolic link to the recording where it is kept), and optionally `captions.vtt`, `suggestions.json` and
     /// `labels.json`.
     Import {
         dirs: Vec<PathBuf>,

@@ -469,7 +469,9 @@ pub async fn watch_inbox(m: Arc<Model>, inbox: PathBuf) {
 }
 
 /// Complete import directories in the inbox, oldest name first: not hidden (still being written), not failed, with
-/// `recording.json` and `media.mp4`.
+/// `recording.json` and `media.mp4`. `media.mp4` may be a symbolic link to the recording where it is kept (read only
+/// when its turn comes, so a long queue takes no space); one that leads nowhere (the recording deleted meanwhile)
+/// still counts, and its ingest fails.
 fn ready(inbox: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(inbox)
         .map(|r| r.flatten().map(|e| e.path()).collect::<Vec<_>>())
@@ -477,7 +479,7 @@ fn ready(inbox: &Path) -> Vec<PathBuf> {
         .into_iter()
         .filter(|p| {
             let n = p.file_name().unwrap_or_default().to_string_lossy();
-            !n.starts_with('.') && !n.ends_with(".failed") && p.join("recording.json").is_file() && p.join("media.mp4").is_file()
+            !n.starts_with('.') && !n.ends_with(".failed") && p.join("recording.json").is_file() && p.join("media.mp4").symlink_metadata().is_ok()
         })
         .collect();
     dirs.sort();
@@ -557,8 +559,15 @@ mod tests {
                 std::fs::write(inbox.join(name).join(f), "").unwrap();
             }
         }
+        // Links to the media, one to a recording since deleted.
+        std::fs::create_dir_all(inbox.join("f")).unwrap();
+        std::fs::write(inbox.join("f/recording.json"), "").unwrap();
+        std::os::unix::fs::symlink(inbox.join("a/media.mp4"), inbox.join("f/media.mp4")).unwrap();
+        std::fs::create_dir_all(inbox.join("g")).unwrap();
+        std::fs::write(inbox.join("g/recording.json"), "").unwrap();
+        std::os::unix::fs::symlink(inbox.join("gone.mp4"), inbox.join("g/media.mp4")).unwrap();
         let names: Vec<_> = ready(&inbox).iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-        assert_eq!(names, ["a", "b"]);
+        assert_eq!(names, ["a", "b", "f", "g"]);
         std::fs::remove_dir_all(&inbox).unwrap();
     }
 }
