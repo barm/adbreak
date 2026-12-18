@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 16,
+    "channel": "2.1",
+    "network": "KTVU-HD",
+    "title": "Seahawks at 49ers",
+    "start": "2026-11-29T21:20:00+00:00",
+    "duration": 13077.998255556466
+  },
+  "reviewed": [],
+  "breaks": [
+    {
+      "start": 170.554,
+      "end": 178.261,
+      "kind": "ad"
+    }
+  ]
+}

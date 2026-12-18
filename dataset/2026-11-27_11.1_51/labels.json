@@ -17,9 +17,9 @@
   ],
   "breaks": [
     {
-      "start": 138.70523333333335,
+      "start": 103.52,
       "end": 147.06,
-      "kind": "ad_read"
+      "kind": "bumper"
     },
     {
       "start": 147.06,
