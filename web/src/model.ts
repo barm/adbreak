@@ -5,7 +5,7 @@ import type { Curve } from "./LearningCurve";
 
 export type Scored = { precision: number; recall: number; f1: number; breaks: number; found: number; matched: number; start_error: number; end_error: number; wrongly_skipped_per_hour: number; missed_per_hour: number };
 export type Total = Scored & { source: string; kind: string };
-export type RecScore = { id: string; title: string; model?: Scored; new_network?: Scored; comskip?: Scored; log_loss?: number; auc?: number; how: string; stale: boolean; held_out: boolean };
+export type RecScore = { id: string; title: string; model?: Scored; new_network?: Scored; cv?: Scored; comskip?: Scored; log_loss?: number; auc?: number; how: string; stale: boolean; held_out: boolean };
 export type Info = {
   number?: number;
   /** adbreak-0.<number>-<trees>. */
@@ -47,7 +47,7 @@ export const hours = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : 
 export const mb = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
 /** adbreak-0.2-300; for a model from before names, its number or short hash. */
 export const modelName = (i: Info) => i.name ?? (i.number ? `model ${i.number}` : i.version.slice(0, 8));
-/** A model's kept commercial-break totals from `source` (model, model-new-network, comskip). */
+/** A model's kept commercial-break totals from `source` (model, model-cv, model-new-network, comskip). */
 export const kept = (i: Info | null | undefined, source: string) => i?.scores?.totals.find((t) => t.source === source);
 export const RUN_KIND: Record<string, string> = { retrain: "Retrain and install", evaluate: "Rerun on recordings", export: "Export", "learning-curve": "Learning curve", install: "Reinstall a model", refresh: "Refresh all sources" };
 export const origin = (r: Run) => (r.origin === "cli" ? "command line" : r.origin === "ingest" ? "an import" : "this app");

@@ -17,7 +17,7 @@ half; everything else uses the full-resolution one where there is one.
 adbreak features <ids...>            # from the repository root: per-second inputs, Rust (avkit, Core ML)
 adbreak features <id> --full <mp4>  # the same from a full-resolution recording (`full-v1`); ingest does this itself
 cd ml && uv sync                     # also builds adbreak_rs (rust/crates/adbreak-py; needs cargo)
-uv run adbreak-ml evaluate           # leave-one-recording-out ("model"), and leave-one-network-out ("model-new-network")
+uv run adbreak-ml evaluate           # "model" (held-out set, or leave-one-out), 5-fold cross-validation by recording ("model-cv"), leave-one-network-out ("model-new-network")
 uv run adbreak-ml export [DIR]       # model.json and test_vector.json (the image encoder's .mlpackage goes beside it);
                                      # DIR: ADBREAK_MODEL_DIR, default ~/Library/Application Support/adbreak/model.
                                      # The model it replaces is kept in DIR/history/ (the last 10).

@@ -386,22 +386,26 @@ fn eval(data: &Dataset, each: bool) -> Result<()> {
     let entries = data.all()?;
     let kinded: std::collections::BTreeSet<String> =
         entries.iter().flat_map(|e| e.suggestions.iter().flat_map(|s| &s.sources)).filter(|s| !s.kinds().is_empty()).map(|s| s.name.clone()).collect();
-    // With a held-out set, only its recordings: the learned sources trained on the rest.
+    // With a held-out set, only its recordings (the learned sources trained on the rest), except the sources made
+    // for every recording by models that never saw it (model::EVERY_RECORDING).
     let held = data.db.holdout()?;
-    if !held.is_empty() {
-        println!("scored on the {} held-out recordings (adbreak holdout)", held.len());
-    }
+    let mut everywhere = 0;
     for e in entries {
         let (Some(labels), Some(sugg)) = (&e.labels, &e.suggestions) else { continue };
-        if labels.reviewed.is_empty() || (!held.is_empty() && !held.contains(&e.id)) {
+        if labels.reviewed.is_empty() {
             continue;
         }
-        labelled += 1;
+        let held_out = held.is_empty() || held.contains(&e.id);
+        if !sugg.sources.iter().any(|s| model::counts(s, sugg, held_out)) {
+            continue;
+        }
+        labelled += usize::from(held_out);
+        everywhere += usize::from(sugg.sources.iter().any(|s| model::EVERY_RECORDING.contains(&s.name.as_str()) && model::counts(s, sugg, held_out)));
         if each {
             println!("{}  ({} labelled breaks)", e.id, labels.breaks.len());
         }
         // "viewer": spots a recorder's viewer corrected a skip, to review; not breaks, so not scored.
-        for s in sugg.sources.iter().filter(|s| s.name != "viewer") {
+        for s in sugg.sources.iter().filter(|s| s.name != "viewer" && model::counts(s, sugg, held_out)) {
             let sc = score(labels, &s.spans(Kind::Ad));
             if each {
                 line(&format!("  {}", s.name), &sc);
@@ -419,10 +423,17 @@ fn eval(data: &Dataset, each: bool) -> Result<()> {
             }
         }
     }
-    if labelled == 0 {
+    if labelled + everywhere == 0 {
         bail!("no labelled recordings with suggestions in {}", data.db.path.display());
     }
-    println!("{labelled} labelled recording(s)");
+    if held.is_empty() {
+        println!("{labelled} labelled recording(s)");
+    } else {
+        println!("{labelled} held-out recording(s) (adbreak holdout)");
+    }
+    if everywhere > 0 {
+        println!("{}: {everywhere} labelled recording(s), each by a model that never saw it", model::EVERY_RECORDING.join(" and "));
+    }
     println!(
         "  {:15} {:>9} {:>9} {:>9} {:>20} {:>9} {:>9} {:>11} {:>11} {:>12} {:>12}",
         "source", "precision", "recall", "F1", "breaks matched", "start err", "end err", "show cut/h", "ads left/h", "double box", "ad read"

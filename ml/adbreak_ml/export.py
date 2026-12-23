@@ -82,6 +82,8 @@ POST = {"threshold": 0.5, "min_len": 30.0, "max_gap": 15.0, "snap": 20.0, "snap_
 # against 0.94 for double boxes). Their runs are short (an ad read is often under 10 s): shorter runs kept, smaller
 # gaps closed, nearer edges; thresholds from leave-one-out.
 KIND_SMOOTH = 5
+# Folds of the cross-validation that gives the headline score (`evaluate`, source "model-cv").
+CV_FOLDS = 5
 KIND_POST = {"double_box": {"threshold": 0.5, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
              "ad_read": {"threshold": 0.4, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
              "bumper": {"threshold": 0.5, "min_len": 2.0, "max_gap": 2.0, "snap": 3.0},
@@ -142,8 +144,11 @@ def fit_trees(train: list[Data], oof: dict, kind: str = "ad") -> HistGradientBoo
     views = [(o, False) for o in train] + [(o, True) for o in train if o.cap[:, 0].any()]
     X = np.concatenate([table(o, oof[o.rec.id], drop)[target(o, kind) != IGNORE] for o, drop in views])
     Y = np.concatenate([target(o, kind)[target(o, kind) != IGNORE] == BREAK for o, _ in views])
+    # No early stopping: it would validate on a random tenth of the seconds, which are near-copies of their
+    # neighbours, so it never stopped and only threw that tenth away.
     return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15, l2_regularization=1.0,
-                                          class_weight=None if kind == "ad" else "balanced", random_state=0).fit(X, Y)
+                                          class_weight=None if kind == "ad" else "balanced", early_stopping=False,
+                                          random_state=0).fit(X, Y)
 
 
 def oof_text(train: list[Data]) -> None:
@@ -225,7 +230,7 @@ def training_info(trees: HistGradientBoostingClassifier, labelled: list[Data], v
 
     seconds = sum(int((d.y != IGNORE).sum()) for d in labelled)
     breaks = sum(int((d.y == BREAK).sum()) for d in labelled)
-    # The trees stop early on a held-out tenth of their training seconds: its log loss each round, and the training's.
+    # The training log loss each round (from models that stopped early: a held-out tenth's too).
     loss = {}
     if getattr(trees, "validation_score_", None) is not None and len(trees.validation_score_):
         loss = {"train": [round(-float(v), 5) for v in trees.train_score_], "validation": [round(-float(v), 5) for v in trees.validation_score_]}
@@ -330,7 +335,11 @@ def evaluate(recs: list[Recording], only: set[str] | None = None) -> None:
     With a held-out set (`adbreak holdout`): one model trained on the other labelled recordings gives every
     recording's results; only the held-out ones' are fair scores (the rest were in its training). Without one: each
     labelled recording leave-one-recording-out, from models trained on the others; unlabelled ones from models trained
-    on every labelled recording (a first draft to label against)."""
+    on every labelled recording (a first draft to label against).
+
+    Also, for every labelled recording: "model-cv", from CV_FOLDS-fold cross-validation by recording (the headline
+    score: it covers every labelled recording, so every network and genre), and "model-new-network", from a model
+    trained only on the other networks' recordings."""
     from .baseline import save_source
     from .data import labels_fingerprint
 
@@ -381,18 +390,26 @@ def evaluate(recs: list[Recording], only: set[str] | None = None) -> None:
     if held:
         train = [d for d in labelled if d.rec.id not in held_ids]
         jobs = [(d, train, f"trained on the {len(train)} training recordings, {'held out' if d in held else 'in its training'}", "model") for d in data]
-        others_of = lambda d: [o for o in train if o.rec.network != d.rec.network]  # noqa: E731
-        jobs += [(d, others_of(d), f"trained on the {len(others_of(d))} training recordings from other networks, held out", "model-new-network")
-                 for d in held if others_of(d)]
     else:
         jobs = [(d, [o for o in labelled if o is not d], f"leave-one-recording-out over {len(labelled)}", "model") for d in labelled]
         jobs += [(d, labelled, f"trained on all {len(labelled)} labelled recordings", "model") for d in data if d not in labelled]
-        for d in labelled:
-            others = [o for o in labelled if o.rec.network != d.rec.network]
-            if others:
-                jobs.append((d, others, f"trained on the {len(others)} recordings from other networks", "model-new-network"))
+    # The headline score, "model-cv": every labelled recording (held out or not) scored by a model that never saw it,
+    # in CV_FOLDS folds by recording. It covers every network and genre labelled, where the held-out set covers four.
+    ordered = sorted(labelled, key=lambda d: d.rec.id)
+    for f in range(CV_FOLDS):
+        test = ordered[f::CV_FOLDS]
+        rest = [o for o in ordered if all(o is not t for t in test)]
+        jobs += [(d, rest, f"{CV_FOLDS}-fold cross-validation by recording over {len(ordered)}, fold {f + 1}", "model-cv") for d in test]
+    # "model-new-network": each network's recordings scored by a model trained on every other network's. A recording
+    # without a network in its metadata takes the network of the others on its channel.
+    by_channel = {d.rec.meta.get("channel"): d.rec.meta["network"] for d in data if d.rec.meta.get("network")}
+    net = {d.rec.id: d.rec.meta.get("network") or by_channel.get(d.rec.meta.get("channel")) or d.rec.network for d in data}
+    for n in sorted({net[d.rec.id] for d in labelled}):
+        others = [o for o in labelled if net[o.rec.id] != n]
+        if others:
+            jobs += [(d, others, f"trained on the {len(others)} recordings from other networks", "model-new-network") for d in labelled if net[d.rec.id] == n]
     jobs = [j for j in jobs if only is None or j[0].rec.id in only]
     runs.update(recordings=len(labelled), labels=fp)
     for i, (d, train, how, source) in enumerate(jobs):
-        runs.progress(f"evaluate {i + 1}/{len(jobs)}: {d.rec.id}{' (new network)' if source != 'model' else ''}")
+        runs.progress(f"evaluate {i + 1}/{len(jobs)}: {d.rec.id}{'' if source == 'model' else f' ({source})'}")
         write(d, train, how, source)

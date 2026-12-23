@@ -67,6 +67,7 @@ export function RecordingList() {
     { key: "status", header: "Status", renderCell: (r: Row) => <Text color={ready(r) ? "primary" : "secondary"}>{status(r)}</Text> },
     { key: "breaks", header: "Labels", align: "end" as const, renderCell: (r: Row) => r.breaks || "" },
     { key: "f1", header: "F1", align: "end" as const, renderCell: (r: Row) => (s(r)?.model ? pct(s(r)!.model!.f1) : "") },
+    { key: "cv", header: "CV", align: "end" as const, renderCell: (r: Row) => (s(r)?.cv ? pct(s(r)!.cv!.f1) : "") },
     { key: "nn", header: "New network", align: "end" as const, renderCell: (r: Row) => (s(r)?.new_network ? pct(s(r)!.new_network!.f1) : "") },
     { key: "found", header: "Found", align: "end" as const, renderCell: (r: Row) => (s(r)?.model ? `${s(r)!.model!.matched} of ${s(r)!.model!.breaks}` : "") },
     { key: "edges", header: "Start / end", align: "end" as const, renderCell: (r: Row) => (s(r)?.model?.matched ? `${secs(s(r)!.model!.start_error)} / ${secs(s(r)!.model!.end_error)}` : "") },
