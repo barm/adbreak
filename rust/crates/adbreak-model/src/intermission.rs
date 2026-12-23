@@ -21,6 +21,10 @@ pub struct Post {
     /// At least `side_play` of the `side` seconds before it and after it must be play.
     pub side: usize,
     pub side_play: f64,
+    /// Play for `edge_play` seconds or more within `edge` seconds of an end is the game, not a highlight: the
+    /// intermission ends there. A kick-off is over in ten seconds, and a sideline report often follows it.
+    pub edge: usize,
+    pub edge_play: usize,
 }
 
 /// The least time there must be before an intermission and after it: too little to judge by otherwise.
@@ -61,14 +65,40 @@ pub fn find(play: &[f64], post: &Post) -> Vec<Break> {
         found.push((best.1, best.2));
     }
     found.sort_unstable();
-    found.into_iter().map(|(a, b)| Break { start: a as f64, end: b as f64 }).collect()
+    found.into_iter().map(|(a, b)| to_play(&on, a, b, post)).map(|(a, b)| Break { start: a as f64, end: b as f64 }).collect()
+}
+
+/// `a..b` without the play near its ends ([`Post::edge`]).
+fn to_play(on: &[bool], a: usize, b: usize, post: &Post) -> (usize, usize) {
+    // The first and last seconds of each run of play that is long enough and clear of the middle.
+    let runs = |from: usize, to: usize| {
+        let mut runs = vec![];
+        let mut start = None;
+        for (t, &play) in on.iter().enumerate().take(to).skip(from) {
+            match start {
+                None if play => start = Some(t),
+                Some(s) if !play => {
+                    if t - s >= post.edge_play {
+                        runs.push((s, t));
+                    }
+                    start = None;
+                }
+                _ => {}
+            }
+        }
+        runs
+    };
+    // Play already going on where the look begins is not a restart.
+    let end = runs(b - post.edge, b).into_iter().map(|(s, _)| s).find(|&s| s > b - post.edge).unwrap_or(b);
+    let start = runs(a, a + post.edge).last().map_or(a, |&(_, t)| t);
+    (start, end)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const POST: Post = Post { threshold: 0.5, allow: 0.3, min_len: 540, max_len: 2100, side: 900, side_play: 0.5 };
+    const POST: Post = Post { threshold: 0.5, allow: 0.3, min_len: 540, max_len: 2100, side: 900, side_play: 0.5, edge: 45, edge_play: 5 };
 
     /// Seconds of play (1) and not (0), as (play, seconds).
     fn game(parts: &[(f64, usize)]) -> Vec<f64> {
@@ -88,6 +118,14 @@ mod tests {
     fn halftime_with_highlights_in_it() {
         let g = [half(3600), vec![(0.9, 90)], vec![(0.1, 300), (0.9, 60), (0.1, 500)], half(3600)].concat();
         assert_eq!(spans(&find(&game(&g), &POST)), [(3690.0, 4550.0)]);
+    }
+
+    #[test]
+    fn it_ends_at_the_kick_off_not_after_the_report_that_follows() {
+        // Ten seconds of kick-off, a report, then the half; and a last short play just after the first half's end.
+        let g = |kick, play| [half(3600), vec![(0.9, 90), (0.1, 20), (0.9, play), (0.1, 800), (0.9, kick), (0.1, 25)], half(3600)].concat();
+        assert_eq!(spans(&find(&game(&g(10, 8)), &POST)), [(3718.0, 4518.0)]);
+        assert_eq!(spans(&find(&game(&g(4, 4)), &POST)), [(3690.0, 4543.0)], "a moment that looks like play isn't");
     }
 
     #[test]

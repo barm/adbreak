@@ -94,7 +94,8 @@ KIND_POST = {"double_box": {"threshold": 0.5, "min_len": 4.0, "max_gap": 3.0, "s
 # adbreak_model::intermission's settings (compared by `adbreak-ml intermissions`, each game scored by a model that
 # hasn't seen it).
 PLAY_SMOOTH = 10
-PLAY_POST = {"threshold": 0.5, "allow": 0.3, "min_len": 540, "max_len": 2100, "side": 900, "side_play": 0.5}
+PLAY_POST = {"threshold": 0.5, "allow": 0.3, "min_len": 540, "max_len": 2100, "side": 900, "side_play": 0.5,
+             "edge": 45, "edge_play": 5}
 
 
 def target(d: "Data", kind: str) -> np.ndarray:
