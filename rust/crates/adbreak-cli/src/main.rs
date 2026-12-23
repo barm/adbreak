@@ -4,7 +4,7 @@
 //!
 //! - `adbreak import <dir>` adds a recording: a low-resolution copy and its captions to the media store,
 //!   its metadata (and any suggestions or labels it came with) to the dataset.
-//! - `adbreak suggest <id>` asks the automatic sources (Comskip, the captions, the logo detector).
+//! - `adbreak suggest <id>` asks the automatic sources (the captions, the logo detector; Comskip if asked).
 //! - `adbreak label` serves a page to review recordings against the suggestions and save labels.
 //! - `adbreak eval` scores every source against the labels.
 
@@ -53,15 +53,12 @@ enum Cmd {
         height: u32,
     },
     /// Everything a new recording needs before labelling, in one step: import it, ask the automatic sources (as
-    /// `suggest`), compute the model's inputs (as `features`) and have the model draft its breaks (`adbreak-ml
-    /// evaluate --only`, if the ML project is there).
+    /// `suggest`, but not Comskip, which only `suggest --comskip` runs now), compute the model's inputs (as
+    /// `features`) and have the model draft its breaks (`adbreak-ml evaluate --only`, if the ML project is there).
     Ingest {
         /// Import directories (as for `import`).
         #[arg(required = true)]
         dirs: Vec<PathBuf>,
-        /// Comskip binary (default: `comskip` on PATH; skipped if there is none).
-        #[arg(long, env = "ADBREAK_COMSKIP")]
-        comskip: Option<PathBuf>,
         /// Directory with the image model.
         #[arg(long, env = "ADBREAK_MODEL_DIR", default_value_os_t = adbreak_db::default_model_dir())]
         model_dir: PathBuf,
@@ -198,14 +195,10 @@ async fn main() -> Result<()> {
                 import(&data, &d, height)?;
             }
         }
-        Cmd::Ingest { dirs, comskip, model_dir, ml, remove } => {
-            let comskip = tools::find(comskip.as_deref(), "comskip");
-            if comskip.is_none() {
-                eprintln!("no Comskip found (--comskip or ADBREAK_COMSKIP); skipping it");
-            }
+        Cmd::Ingest { dirs, model_dir, ml, remove } => {
             for d in dirs {
                 let id = import(&data, &d, 360)?;
-                suggest(&data, &id, comskip.clone(), true)?;
+                suggest(&data, &id, None, true)?;
                 features::compute(&data, &id, &model_dir, None, false)?;
                 features::compute(&data, &id, &model_dir, Some(&d.join("media.mp4")), false)?;
                 cuts::compute(&data, &id, false)?;

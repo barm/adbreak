@@ -103,7 +103,7 @@ in well under a second, with no decoding. Sent with the recording (below), they 
 # grants such as Network Volumes (a media store on a NAS) survive reinstalls. See the script for its settings.
 scripts/install.sh
 
-# All at once: import, the automatic sources, the model's inputs and its draft (the steps below).
+# All at once: import, the automatic sources (not Comskip), the model's inputs and its draft (the steps below).
 adbreak ingest /path/to/export
 
 # Or step by step. Add a recording from an import directory (below): keeps a 360p copy and the captions in the media store.
