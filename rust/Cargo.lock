@@ -80,6 +80,7 @@ dependencies = [
  "adbreak-model",
  "numpy",
  "pyo3",
+ "serde_json",
 ]
 
 [[package]]

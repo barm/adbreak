@@ -16,7 +16,7 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 
-from .data import BREAK, IGNORE, MINOR_KINDS, PROGRAMME, Recording, kind_labels
+from .data import BREAK, IGNORE, MINOR_KINDS, PROGRAMME, Recording, kind_labels, play_labels
 from .embed import NAME as EMBED, MODEL as IMAGE_MODEL
 from .data import second_labels
 
@@ -60,6 +60,7 @@ class Data:
         self.t = np.arange(meta["rows"], dtype=np.float64)
         self.y = second_labels(rec, self.t)
         self.ys = {k: kind_labels(rec, self.t, k) for k in MINOR_KINDS}
+        self.play = play_labels(rec, self.t)
         self.cap = raw[:, meta["dim"] : meta["dim"] + 4].astype(np.float64)
         self.av = raw[:, meta["dim"] + 4 :].astype(np.float64)
         self.edges = np.array(meta["edges"]) if meta["edges"] else np.array([-1e9])
@@ -88,6 +89,12 @@ KIND_POST = {"double_box": {"threshold": 0.5, "min_len": 4.0, "max_gap": 3.0, "s
              "ad_read": {"threshold": 0.4, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
              "bumper": {"threshold": 0.5, "min_len": 2.0, "max_gap": 2.0, "snap": 3.0},
              "credits": {"threshold": 0.5, "min_len": 5.0, "max_gap": 3.0, "snap": 3.0}}
+
+# Live play, which intermissions are the long gaps in: the picture alone, averaged over ±PLAY_SMOOTH s, and
+# adbreak_model::intermission's settings (compared by `adbreak-ml intermissions`, each game scored by a model that
+# hasn't seen it).
+PLAY_SMOOTH = 10
+PLAY_POST = {"threshold": 0.4, "allow": 0.3, "min_len": 420, "max_len": 2100, "side": 900, "side_play": 0.5}
 
 
 def target(d: "Data", kind: str) -> np.ndarray:
@@ -138,6 +145,27 @@ def frame_model(train: list[Data], kind: str = "ad"):
         return Never()
     # The other kinds are rare (minutes in hours): weighted so they count as much as everything else.
     return LogisticRegression(C=1.0, max_iter=3000, class_weight=None if kind == "ad" else "balanced").fit(X, Y, sample_weight=W)
+
+
+def play_model(train: list[Data]):
+    """The live-play picture model, or None without both a game with a labelled intermission and time that isn't
+    play. A recording's play counts the same whatever its length, and so does the rest of it."""
+    X, Y, W = [], [], []
+    for d in train:
+        for is_play, y in ((True, BREAK), (False, PROGRAMME)):
+            k = np.flatnonzero(d.play == y)[::3]  # a second is much like the next
+            if len(k):
+                X.append(d.x[k])
+                Y.append(np.full(len(k), is_play))
+                W.append(np.full(len(k), 1.0 / len(k)))
+    if not any(y[0] for y in Y) or all(y[0] for y in Y):
+        return None
+    w = np.concatenate(W)
+    return LogisticRegression(C=0.3, max_iter=3000).fit(np.concatenate(X), np.concatenate(Y), sample_weight=w / w.mean())
+
+
+def find_intermissions(m, d: Data, post: dict = PLAY_POST) -> list[tuple[float, float]]:
+    return R.intermissions(window_mean(m.predict_proba(d.x)[:, 1], PLAY_SMOOTH).tolist(), json.dumps(post))
 
 
 def fit_trees(train: list[Data], oof: dict, kind: str = "ad") -> HistGradientBoostingClassifier:
@@ -273,6 +301,11 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
         if f.coef_ is not None:
             model["kinds"][k] = {"frame_coef": [float(c) for c in f.coef_[0]], "frame_intercept": float(f.intercept_[0]),
                                  "smooth": KIND_SMOOTH, "post": KIND_POST[k]}
+    # Live play, for intermissions: from every recording labelled for them, its breaks labelled or not.
+    play = play_model([d for d in data if d.rec.id not in held_ids])
+    if play is not None:
+        model["play"] = {"frame_coef": [float(c) for c in play.coef_[0]], "frame_intercept": float(play.intercept_[0]),
+                         "smooth": PLAY_SMOOTH, "post": PLAY_POST}
     text = json.dumps(model)
     from . import history as _history
 
@@ -309,6 +342,8 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
                                              float(black[i]), float(silent[i])] for i in range(n)],
            "edges": edges, "captions": [list(c) for c in vec_cues], "probabilities": prob.tolist(), "breaks": to_breaks(prob, edges, black=black[:n]),
            "kind_probabilities": {k: v.tolist() for k, v in kp.items()}, "kind_breaks": [list(b) for b in kinds]}
+    if play is not None:
+        vec["play_probabilities"] = head_p(model["play"]).tolist()
     # Installed atomically, the test vector first: a recorder watching model.json reloads when it changes, and
     # checks the model against the test vector made for it (its "model" is model.json's version).
     out.mkdir(parents=True, exist_ok=True)
@@ -325,6 +360,37 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
     runs.update(model_name=info["name"], model_version=info["version"], recordings=len(labelled))
     print(f"exported to {out}: {len(tj)} trees, trained on {len(labelled)} recordings; test vector {d.rec.id} "
           f"({n} s, {len(vec['breaks'])} breaks)")
+
+
+def evaluate_intermissions(recs: list[Recording], folds: int = 6) -> None:
+    """Every recording labelled for intermissions, by a live-play model that hasn't seen it (cross-validation): what
+    was found, and how far off (seconds; + is late)."""
+    data = [Data(r) for r in recs if r.features(RUST).with_suffix(".json").exists()]
+    data = [d for d in data if (d.play != IGNORE).any()]
+    # Games first, so each fold has its share of them.
+    data.sort(key=lambda d: (not d.rec.labels["intermissions"], d.rec.id))
+    starts, ends, missed, extra = [], [], 0, 0
+    for i in range(folds):
+        m = play_model([d for j, d in enumerate(data) if j % folds != i])
+        for d in data[i::folds]:
+            found = find_intermissions(m, d) if m is not None else []
+            truth = [(s["start"], s["end"]) for s in d.rec.labels["intermissions"]]
+            for a, b in truth:
+                hit = next(((x, y) for x, y in found if min(b, y) - max(a, x) > (b - a) / 2), None)
+                if hit is None:
+                    missed += 1
+                    print(f"  {d.rec.id:22} {a:6.0f}–{b:6.0f}  missed")
+                    continue
+                found.remove(hit)
+                starts.append(hit[0] - a)
+                ends.append(hit[1] - b)
+                print(f"  {d.rec.id:22} {a:6.0f}–{b:6.0f}  start {starts[-1]:+5.0f} s  end {ends[-1]:+5.0f} s")
+            for a, b in found:
+                extra += 1
+                print(f"  {d.rec.id:22} {a:6.0f}–{b:6.0f}  isn't one")
+    print(f"{len(starts)} of {len(starts) + missed} intermissions found, {extra} that aren't, in {len(data)} recordings")
+    if starts:
+        print(f"typically {np.median(np.abs(starts)):.0f} s off at the start and {np.median(np.abs(ends)):.0f} s at the end")
 
 
 def evaluate(recs: list[Recording], only: set[str] | None = None) -> None:

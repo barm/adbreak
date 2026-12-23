@@ -163,6 +163,34 @@ def kind_labels(rec: Recording, times: np.ndarray, kind: str) -> np.ndarray:
     return y
 
 
+# How much of the game either side of an intermission is taken as live play, seconds.
+PLAY_SIDE = 2400
+
+
+def play_labels(rec: Recording, times: np.ndarray) -> np.ndarray:
+    """Live play, for finding intermissions: BREAK (1, "it is") for the PLAY_SIDE s either side of a labelled
+    intermission, PROGRAMME (0) inside one and through a show labelled as having none, IGNORE elsewhere. Commercials
+    are IGNORE too (from the recording's labels, or the model's breaks where it has none): there are as many in the
+    play as in the intermission."""
+    y = np.full(len(times), IGNORE, dtype=np.int8)
+    spans = (rec.labels or {}).get("intermissions")
+    if spans is None:
+        return y
+    if not spans:
+        y[:] = PROGRAMME
+    for s in spans:
+        y[(times >= s["start"] - PLAY_SIDE) & (times < s["end"] + PLAY_SIDE)] = BREAK
+    for s in spans:
+        y[(times >= s["start"]) & (times < s["end"])] = PROGRAMME
+    ads = [b for b in rec.labels["breaks"] if b.get("kind", "ad") in ("ad", "paid_programming")]
+    if not rec.labels["reviewed"]:
+        found = [s for s in (rec.suggestions or {}).get("sources", []) if s["name"] == "model"]
+        ads = [b for s in found for b in s["breaks"] if b.get("kind", "ad") == "ad"]
+    for b in ads + rec.labels.get("excluded", []):
+        y[(times >= b["start"]) & (times < b["end"])] = IGNORE
+    return y
+
+
 def frames(rec: Recording, fps: float = 1.0, size: int = 256):
     """Yields (time, RGB uint8 array size×size) from the recording's copy, the whole picture squashed to a square
     (no crop: the network logo is in a corner). Decoded by ffmpeg for now."""

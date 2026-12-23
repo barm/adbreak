@@ -98,6 +98,14 @@ fn combine(ad: Vec<(f64, f64)>, runs: adbreak_model::KindRuns, ad_min: f64) -> V
     adbreak_model::combine(ad, &runs, ad_min).into_iter().map(|b| (b.start, b.end, b.kind)).collect()
 }
 
+/// A game's intermissions (`adbreak_model::intermission::find`) from each second's live-play score: (start, end).
+/// `post` is the model file's, as JSON.
+#[pyfunction]
+fn intermissions(play: Vec<f64>, post: &str) -> PyResult<Vec<(f64, f64)>> {
+    let post = serde_json::from_str(post).map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+    Ok(adbreak_model::intermission::find(&play, &post).into_iter().map(|b| (b.start, b.end)).collect())
+}
+
 /// WebVTT cues (`adbreak_captions::parse_vtt`): (start, end, text), the text its lines joined with a space.
 #[pyfunction]
 fn parse_vtt(text: &str) -> Vec<(f64, f64, String)> {
@@ -158,6 +166,7 @@ fn adbreak_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
         wrap_pyfunction!(black_points, m)?,
         wrap_pyfunction!(to_breaks, m)?,
         wrap_pyfunction!(combine, m)?,
+        wrap_pyfunction!(intermissions, m)?,
         wrap_pyfunction!(parse_vtt, m)?,
         wrap_pyfunction!(tokens, m)?,
         wrap_pyfunction!(text_per_second, m)?,

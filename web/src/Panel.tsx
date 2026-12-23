@@ -23,6 +23,7 @@ export function Panel({ engine }: { engine: Engine }) {
   useEffect(() => setNotes(S.labels.notes || ""), [S.id]);
   const data: Label[] = S.labels.breaks.map((b: Label, i: number) => ({ ...b, i }));
   const ex: Label[] = S.labels.excluded || [];
+  const intermissions: Label[] = S.labels.intermissions || [];
   const excluded = ex.reduce((a: number, r: Label) => a + r.end - r.start, 0);
   // Reviewed time that counts: what isn't excluded.
   const overlap = (r: Label) => ex.reduce((a: number, x: Label) => a + Math.max(0, Math.min(r.end, x.end) - Math.max(r.start, x.start)), 0);
@@ -40,6 +41,7 @@ export function Panel({ engine }: { engine: Engine }) {
         <Text type="supporting" color="secondary">
           {S.labels.breaks.length} labels · {engine.readiness()}{reviewed > 0 ? ` · ${clock(reviewed)} counts` : ""}
           {excluded ? ` · ${clock(excluded)} excluded` : ""}
+          {intermissions.map((x) => ` · intermission ${clock(x.start)}–${clock(x.end)}${x.author === "claude" ? " (Claude's)" : ""}`).join("")}
           {unchecked ? ` · ${unchecked} of Claude's to check (C)` : ""}
         </Text>
         <Table
@@ -85,6 +87,15 @@ export function Panel({ engine }: { engine: Engine }) {
             onChange={(on, e) => { engine.setLabelsKind(k, on); e.target.blur(); }}
           />
         ))}
+        {intermissions.length === 0 && (
+          <Switch
+            size="sm"
+            label="Not a game"
+            labelTooltip="On: none of this recording is live play, which finding intermissions learns from. Leave it off for a game, even one without an intermission."
+            value={engine.notAGame()}
+            onChange={(on, e) => { engine.setNotAGame(on); e.target.blur(); }}
+          />
+        )}
       </Stack>
       <TextArea label="Notes" value={notes} rows={2} onChange={(v: string) => { setNotes(v); engine.setNotes(v); }} />
     </Stack>

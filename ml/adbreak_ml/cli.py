@@ -4,6 +4,7 @@
     uv run adbreak-ml baseline     # frame-only baselines, leave-one-recording-out; written as suggestions
     uv run adbreak-ml refresh      # retrain every learned source against the current labels (after labelling)
     uv run adbreak-ml export DIR   # the model for Rust (adbreak-model): model.json and a test vector
+    uv run adbreak-ml intermissions  # how well intermissions are found, by cross-validation; writes nothing
     uv run adbreak-ml fusion       # the fusion model: scored leave-one-recording-out on labelled recordings,
                                    # and a first draft for unlabelled ones; written as the "fusion" suggestion
 """
@@ -19,7 +20,7 @@ from .data import load_features, recordings
 def main() -> None:
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser(prog="adbreak-ml")
-    ap.add_argument("command", choices=["features", "baseline", "fusion", "export", "evaluate", "refresh", "learning-curve", "history", "install"])
+    ap.add_argument("command", choices=["features", "baseline", "fusion", "export", "evaluate", "refresh", "learning-curve", "intermissions", "history", "install"])
     ap.add_argument("out", nargs="?", default=None, help="the model directory (default: ADBREAK_MODEL_DIR, or model/ beside the database)")
     ap.add_argument("--version", help="install: which kept model (see history)")
     ap.add_argument("--note", default="", help="export: what changed in this model, shown beside its name")
@@ -97,6 +98,10 @@ def _command(a) -> None:
         from . import export
 
         export.evaluate(recs, only=set(a.only) or None)
+    elif a.command == "intermissions":
+        from . import export
+
+        export.evaluate_intermissions([r for r in recs if r.labels])
     elif a.command == "learning-curve":
         from pathlib import Path
 

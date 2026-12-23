@@ -75,6 +75,22 @@ Two things that look like advertising but are programme:
 - **Exclude** stretches whose picture or sound is bad (`[` and `]` at their ends, then `X`): they are never scored
   or trained on.
 
+## Intermissions
+
+A game's halftime, or the break between periods, is a layer of its own: the commercials, ad reads and bumpers inside
+it are labelled as usual. Choose the stretch (`[` and `]` at its ends) and press **H**.
+
+- It starts when the last play is over: replays of it and a word with the coach on the way off are part of the
+  intermission. Check the clock: a break with seconds left on it is a commercial break, and play comes back.
+- It ends at the shot in which play restarts (the kick-off, the throw-in). The commentators back in their seats and the
+  first half's numbers are still part of it.
+- Studio talk, highlights (other games' too) and interviews in between are all part of it.
+- A long stoppage is not one: an injury, a review, a weather delay with the broadcast still at the venue.
+
+A show that isn't a game: switch on **Not a game**, which teaches the model that nothing in it is live play. A game
+whose intermission isn't labelled yet, or that has none (volleyball, say), stays off: only recordings with one of the
+two are learned from.
+
 ## How each kind is used
 
 | Kind | Break score (`adbreak eval`) | Model |
@@ -91,7 +107,7 @@ so they are weak until more are labelled; every labelled one helps.
 
 ## Who placed a label
 
-Each label records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
+Each label, intermissions too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
 and the sources). The labelling page makes every label it adds, moves, splits or re-kinds a person's, and accepting a
 suggestion is a person's choice too. Claude's labels show with a dashed outline until a person confirms them (**C**,
 which then goes on to the next one to check) or edits them. Labels saved before authors were recorded have none.
@@ -105,8 +121,11 @@ which then goes on to the next one to check) or edits them. Labels saved before 
   "breaks": [
     { "start": 812.4, "end": 1003.1, "kind": "ad", "author": "human" },
     { "start": 1003.1, "end": 1021.0, "kind": "ad_read", "author": "claude" }
-  ]
+  ],
+  "intermissions": [{ "start": 5391.0, "end": 6229.0, "author": "claude" }]
 }
 ```
+
+`intermissions` is absent until someone has looked, and an empty list for a show that is not a game.
 
 Times are seconds from the start of the recording's media.
