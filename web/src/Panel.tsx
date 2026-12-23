@@ -9,7 +9,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { KINDS, KIND_NAME, OPTIONAL_KINDS, fmt } from "./editor/engine";
 import type { Engine } from "./Review";
 
-type Label = { start: number; end: number; kind?: string; i: number };
+type Label = { start: number; end: number; kind?: string; author?: string; i: number };
 const clock = (t: number) => fmt(t).replace(/\.\d$/, "");
 // An edge's time, short: hours only when there are some.
 const short = (t: number) => fmt(t).replace(/^0:/, "");
@@ -27,6 +27,8 @@ export function Panel({ engine }: { engine: Engine }) {
   // Reviewed time that counts: what isn't excluded.
   const overlap = (r: Label) => ex.reduce((a: number, x: Label) => a + Math.max(0, Math.min(r.end, x.end) - Math.max(r.start, x.start)), 0);
   const reviewed = S.labels.reviewed.reduce((a: number, r: Label) => a + r.end - r.start - overlap(r), 0);
+  // Claude's labels that no person has confirmed or edited yet (C goes through them).
+  const unchecked = data.filter((b) => b.author === "claude").length;
   const edge = (b: Label, e: "start" | "end") => (
     <Button label={`Jump to the ${e}`} size="sm" variant="ghost" onClick={() => engine.select(b.i, e)}>
       {short(b[e])}
@@ -38,6 +40,7 @@ export function Panel({ engine }: { engine: Engine }) {
         <Text type="supporting" color="secondary">
           {S.labels.breaks.length} labels · {engine.readiness()}{reviewed > 0 ? ` · ${clock(reviewed)} counts` : ""}
           {excluded ? ` · ${clock(excluded)} excluded` : ""}
+          {unchecked ? ` · ${unchecked} of Claude's to check (C)` : ""}
         </Text>
         <Table
           data={data}
@@ -59,6 +62,12 @@ export function Panel({ engine }: { engine: Engine }) {
               key: "kind", header: "Kind",
               renderCell: (b: Label) => (
                 <Selector label="Kind" isLabelHidden size="sm" width={150} value={b.kind || "ad"} options={KINDS.map((k) => ({ value: k, label: KIND_NAME[k as keyof typeof KIND_NAME] }))} onChange={(k) => k && engine.setKind(b.i, k)} />
+              ),
+            },
+            {
+              key: "author", header: "By",
+              renderCell: (b: Label) => (
+                <Text type="supporting" color="secondary">{b.author === "claude" ? "Claude" : b.author === "human" ? "you" : ""}</Text>
               ),
             },
             { key: "del", header: "", renderCell: (b: Label) => <Button label="Delete" isIconOnly icon={<Text>✕</Text>} size="sm" variant="ghost" tooltip="Delete" onClick={() => engine.deleteBreak(b.i)} /> },

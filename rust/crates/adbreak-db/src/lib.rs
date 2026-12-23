@@ -445,7 +445,7 @@ mod tests {
 
         let mut l = Labels::new(rec.clone());
         l.reviewed = vec![Span::new(0.0, 600.0)];
-        l.breaks = vec![Break { start: 100.0, end: 200.0, kind: Kind::Ad }];
+        l.breaks = vec![Break::new(100.0, 200.0, Kind::Ad)];
         let v1 = db.save_labels(&id, &l).unwrap();
         let (back, v) = db.labels(&id).unwrap().unwrap();
         assert_eq!((back.breaks.len(), v.clone()), (1, v1.clone()));
