@@ -206,6 +206,18 @@ export function createEngine(env) {
       c.globalAlpha = 0.55; c.fillStyle = cssVar(KIND_COLOR.ad); c.fillRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.globalAlpha = 1;
       c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.strokeRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.setLineDash([]);
     }
+    // Intermissions: a tint over the whole timeline, under which their breaks and other labels still show.
+    for (const x of S.labels.intermissions || []) {
+      const x0 = Math.max(NAME, g.x(x.start, vw)), x1 = Math.min(g.w - 6, g.x(x.end, vw));
+      if (x1 <= x0) continue;
+      c.fillStyle = "rgba(176,132,255,0.14)"; c.fillRect(x0, TOP, x1 - x0, g.h - TOP);
+      // Claude's, until a person confirms or changes it: dashed, as its other labels are.
+      c.strokeStyle = "rgba(176,132,255,0.9)"; c.setLineDash(x.author === "claude" ? [3, 3] : []);
+      c.beginPath(); c.moveTo(x0 + 0.5, TOP); c.lineTo(x0 + 0.5, g.h); c.moveTo(x1 - 0.5, TOP); c.lineTo(x1 - 0.5, g.h); c.stroke(); c.setLineDash([]);
+      c.fillStyle = cssVar("var(--dim)"); c.font = "11px -apple-system, system-ui, sans-serif";
+      if (x1 - x0 > 90) c.fillText("intermission", x0 + 6, TOP + 10);
+      c.font = "12px -apple-system, system-ui, sans-serif";
+    }
     // Excluded parts: hatched grey over the whole timeline, so it's clear nothing there counts.
     for (const x of S.labels.excluded || []) {
       const x0 = Math.max(NAME, g.x(x.start, vw)), x1 = Math.min(g.w - 6, g.x(x.end, vw));
@@ -402,12 +414,21 @@ export function createEngine(env) {
     if (range) {
       const span = `${fmt(range.a)}–${fmt(range.b)}`;
       return [
+        { label: `Mark ${span} as the intermission`, shortcut: "H", onClick: markIntermission },
         { label: `Exclude ${span} (bad quality)`, onClick: () => applyRange("excluded") },
         { label: `Include ${span} again`, onClick: () => applyRange("included") },
       ];
     }
     const hereEx = ex.find((e) => e.start <= at && at < e.end);
     const items = [];
+    const mids = S.labels.intermissions || [], mid = mids.find((e) => e.start <= at && at < e.end);
+    if (mid) {
+      const span = `${fmt(mid.start)}–${fmt(mid.end)}`;
+      if (mid.author === "claude") items.push({ label: `Confirm this intermission (${span})`, onClick: () => { mid.author = "human"; changed(); } });
+      items.push({ label: `Choose it, to move an end ([ and ], then H)`, onClick: () => { range = { a: mid.start, b: mid.end }; rangeMark = null; draw(); } });
+      // The last one removed: nobody has looked, rather than "not a game".
+      items.push({ label: `Remove this intermission (${span})`, onClick: () => { const left = mids.filter((e) => e !== mid); S.labels.intermissions = left.length ? left : undefined; changed(); } });
+    }
     if (hereEx) items.push({ label: `Remove this exclusion (${fmt(hereEx.start)}–${fmt(hereEx.end)})`, onClick: () => set(ex.filter((e) => e !== hereEx)) });
     items.push(
       { label: `Exclude everything before ${fmt(t)}`, onClick: () => set([...ex.filter((e) => e.start >= t), { start: 0, end: t }].sort((a, b) => a.start - b.start)) },
@@ -506,13 +527,13 @@ export function createEngine(env) {
   }
   // Undo: the labels (breaks and reviewed parts) after each change, to step back and forth through.
   let undoStack = [], redoStack = [];
-  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], labelled_kinds: S.labels.labelled_kinds || [] }); }
+  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, labelled_kinds: S.labels.labelled_kinds || [] }); }
   function undo(redo) {
     const from = redo ? redoStack : undoStack, to = redo ? undoStack : redoStack;
     if (!from.length) return status(redo ? "nothing to redo" : "nothing to undo");
     to.push(snapshot());
     const s = JSON.parse(from.pop());
-    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.labelled_kinds = s.labelled_kinds;
+    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.labelled_kinds = s.labelled_kinds;
     sel = null; pending = null; closeMenu();
     last = snapshot();
     renderList(); draw();
@@ -586,6 +607,14 @@ export function createEngine(env) {
     const { a, b } = range, ex = S.labels.excluded || [];
     S.labels.excluded = what === "excluded" ? addSpan(ex, a, b) : cutSpan(ex, a, b);
     status(`${fmt(a)}–${fmt(b)}: ${what}`);
+    range = null; rangeMark = null; changed();
+  }
+  // The chosen stretch is an intermission (halftime, the break between periods), in place of any it overlaps.
+  function markIntermission() {
+    if (!range) return;
+    const { a, b } = range;
+    S.labels.intermissions = [...(S.labels.intermissions || []).filter((x) => x.end <= a || x.start >= b), { start: a, end: b, author: "human" }].sort((p, q) => p.start - q.start);
+    status(`${fmt(a)}–${fmt(b)}: intermission`);
     range = null; rangeMark = null; changed();
   }
   // Ready for training: the whole recording counts (less what is excluded), or none of it does. Stored as the
@@ -681,6 +710,10 @@ export function createEngine(env) {
       case "x": case "X":
         if (range) applyRange("excluded");
         else status("mark a stretch with [ and ] (or drag along the time ruler) to exclude it", true);
+        break;
+      case "h": case "H":
+        if (range) markIntermission();
+        else status("mark a stretch with [ and ] (or drag along the time ruler) to make it the intermission", true);
         break;
       case "n": case "N": setSnapping(!snapping); break;
       // Next and previous edit (a cut, an edge, a label's or a source's edge), as in Final Cut Pro.
@@ -805,6 +838,9 @@ export function createEngine(env) {
       if (!on && S.labels.breaks.some((b) => b.kind === k)) status(`${KIND_NAME[k]} labels remain; they'll switch it back on`, true);
       changed();
     },
+    /** Not a game: nothing in it is live play (an empty list of intermissions, against none at all: nobody has looked). */
+    notAGame: () => !!S && !!S.labels.intermissions && !S.labels.intermissions.length,
+    setNotAGame(on) { S.labels.intermissions = on ? [] : undefined; changed(); },
     readiness: () => (S ? readiness() : ""),
     setReady,
     stale: (name) => isStale(name),

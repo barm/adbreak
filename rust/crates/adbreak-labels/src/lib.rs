@@ -132,6 +132,16 @@ impl Break {
     }
 }
 
+/// A labelled intermission: halftime, or the break between periods, from the end of the last play to the shot in
+/// which play restarts. It has commercial breaks and other kinds inside it, so it is a layer of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Intermission {
+    pub start: f64,
+    pub end: f64,
+    #[serde(default, skip_serializing_if = "Author::is_unknown")]
+    pub author: Author,
+}
+
 impl From<Span> for Break {
     /// A commercial break over `s`.
     fn from(s: Span) -> Self {
@@ -200,11 +210,24 @@ pub struct Labels {
     /// recordings that list it, since an older recording's unlabelled bumpers aren't programme.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub labelled_kinds: Vec<Kind>,
+    /// The game's intermissions. Absent until someone has looked; empty for a show that is not a game (training then
+    /// learns that none of it is live play, so a game without an intermission is left absent).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intermissions: Option<Vec<Intermission>>,
 }
 
 impl Labels {
     pub fn new(recording: Recording) -> Self {
-        Labels { format: FORMAT, recording, reviewed: vec![], breaks: vec![], excluded: vec![], notes: String::new(), labelled_kinds: vec![] }
+        Labels {
+            format: FORMAT,
+            recording,
+            reviewed: vec![],
+            breaks: vec![],
+            excluded: vec![],
+            notes: String::new(),
+            labelled_kinds: vec![],
+            intermissions: None,
+        }
     }
 
     /// The reviewed parts, less any excluded: what is scored and trained on.
@@ -238,6 +261,17 @@ impl Labels {
         for w in self.breaks.windows(2) {
             if w[1].start < w[0].end {
                 return Err(format!("breaks at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
+            }
+        }
+        if let Some(v) = &mut self.intermissions {
+            v.sort_by(|a, b| a.start.total_cmp(&b.start));
+            for x in v.iter() {
+                if !x.start.is_finite() || !x.end.is_finite() || x.end <= x.start || x.start < 0.0 || (d > 0.0 && x.end > d + 1.0) {
+                    return Err(format!("intermission {:.1}–{:.1} s is empty or outside the recording", x.start, x.end));
+                }
+            }
+            if let Some(w) = v.windows(2).find(|w| w[1].start < w[0].end) {
+                return Err(format!("intermissions at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
             }
         }
         self.reviewed = merge(&self.reviewed);
@@ -542,6 +576,35 @@ mod tests {
         let k: Vec<Kind> = serde_json::from_str(r#"["ad", "double_box", "ad_read", "bumper", "credits", "paid_programming"]"#).unwrap();
         assert_eq!(k, Kind::ALL);
         assert!(serde_json::from_str::<Kind>(r#""sponsor""#).is_err(), "old names are gone");
+    }
+
+    #[test]
+    fn intermissions_overlap_breaks_but_not_each_other() {
+        let rec = Recording {
+            source: String::new(),
+            job: 1,
+            channel: String::new(),
+            network: String::new(),
+            title: String::new(),
+            start: String::new(),
+            duration: 1000.0,
+        };
+        let mut l = Labels::new(rec);
+        assert!(!serde_json::to_string(&l).unwrap().contains("intermissions"), "not looked for");
+        l.breaks = vec![Break::new(110.0, 200.0, Kind::Ad)];
+        let at = |start, end| Intermission { start, end, author: Author::Claude };
+        l.intermissions = Some(vec![at(500.0, 600.0), at(100.0, 400.0)]);
+        l.normalise().unwrap();
+        assert_eq!(l.intermissions.as_ref().unwrap()[0].start, 100.0);
+        let json = serde_json::to_string(&l).unwrap();
+        assert_eq!(serde_json::from_str::<Labels>(&json).unwrap(), l);
+        l.intermissions = Some(vec![at(100.0, 400.0), at(390.0, 600.0)]);
+        assert!(l.normalise().unwrap_err().contains("overlap"));
+        l.intermissions = Some(vec![at(900.0, 1200.0)]);
+        assert!(l.normalise().is_err(), "past the end");
+        l.intermissions = Some(vec![]);
+        l.normalise().unwrap();
+        assert!(serde_json::to_string(&l).unwrap().contains(r#""intermissions":[]"#), "a show without any is kept as such");
     }
 
     #[test]

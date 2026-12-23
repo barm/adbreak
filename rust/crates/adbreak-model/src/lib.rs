@@ -18,6 +18,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod intermission;
 pub mod text;
 
 use serde::Deserialize;
@@ -100,6 +101,15 @@ struct KindHead {
     post: Post,
 }
 
+/// The live-play output intermissions are found from: the picture alone, averaged over ±`smooth` seconds.
+#[derive(Deserialize)]
+struct PlayHead {
+    frame_coef: Vec<f32>,
+    frame_intercept: f64,
+    smooth: usize,
+    post: intermission::Post,
+}
+
 #[derive(Deserialize)]
 struct Json {
     format: u32,
@@ -116,6 +126,9 @@ struct Json {
     /// The other kinds' outputs, by kind name (absent from models that find commercial breaks only).
     #[serde(default)]
     kinds: std::collections::BTreeMap<String, KindHead>,
+    /// Live play, for finding intermissions (absent from models that don't).
+    #[serde(default)]
+    play: Option<PlayHead>,
     /// Caption text inputs (absent from older models, whose trees read no text columns).
     #[serde(default)]
     text: Option<text::Text>,
@@ -183,7 +196,9 @@ impl Model {
         if m.format != FORMAT {
             return Err(format!("model file format {} (this code reads {FORMAT})", m.format));
         }
-        if m.frame_coef.len() != m.embedding_dim || m.kinds.values().any(|h| h.frame_coef.len() != m.embedding_dim) {
+        if m.frame_coef.len() != m.embedding_dim
+            || m.kinds.values().map(|h| &h.frame_coef).chain(m.play.iter().map(|h| &h.frame_coef)).any(|c| c.len() != m.embedding_dim)
+        {
             return Err("frame weights don't match the embedding size".into());
         }
         if m.text.as_ref().is_some_and(|t| [&t.now, &t.trail_head].into_iter().flatten().any(|h| h.coef.len() != t.buckets) || t.trail == 0) {
@@ -233,6 +248,19 @@ impl Model {
     pub fn kind_probabilities(&self, kind: &str, rows: &[Row]) -> Option<Vec<f64>> {
         let h = self.m.kinds.get(kind)?;
         Some(window_mean(&self.linear(rows, &h.frame_coef, h.frame_intercept), h.smooth))
+    }
+
+    /// Probability of each second being live play, from a model that finds intermissions.
+    pub fn play_probabilities(&self, rows: &[Row]) -> Option<Vec<f64>> {
+        let h = self.m.play.as_ref()?;
+        Some(window_mean(&self.linear(rows, &h.frame_coef, h.frame_intercept), h.smooth))
+    }
+
+    /// The game's intermissions ([`intermission::find`]): none from a model without that output. They overlap the
+    /// commercial breaks and other kinds inside them, so they are a list of their own.
+    pub fn intermissions(&self, inputs: &Inputs) -> Vec<Break> {
+        let (Some(h), Some(p)) = (&self.m.play, self.play_probabilities(&inputs.rows)) else { return vec![] };
+        intermission::find(&p, &h.post)
     }
 
     /// Commercial breaks and the other kinds as one list, in time order. A double box takes its time from a
@@ -426,6 +454,9 @@ pub struct TestVector {
     kind_probabilities: std::collections::BTreeMap<String, Vec<f64>>,
     #[serde(default)]
     kind_breaks: Vec<(f64, f64, String)>,
+    /// The live-play probabilities (empty for models without them).
+    #[serde(default)]
+    play_probabilities: Vec<f64>,
 }
 
 impl TestVector {
@@ -471,6 +502,13 @@ impl Model {
             let worst = p.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
             if p.len() != want.len() || worst >= 1e-4 {
                 return Err(format!("{kind} probabilities differ from the test vector's by up to {worst}"));
+            }
+        }
+        if !tv.play_probabilities.is_empty() {
+            let p = self.play_probabilities(&inputs.rows).ok_or("no live-play output, the test vector has one")?;
+            let worst = p.iter().zip(&tv.play_probabilities).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+            if p.len() != tv.play_probabilities.len() || worst >= 1e-4 {
+                return Err(format!("live-play probabilities differ from the test vector's by up to {worst}"));
             }
         }
         if !tv.kind_probabilities.is_empty() {

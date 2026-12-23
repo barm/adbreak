@@ -11,7 +11,7 @@ export const HELP: [string, string][] = [
   ["← →", "1 s (⇧ 10 s, ⌥ 60 s)"],
   [", .", "one frame"],
   ["I O", "mark a new label's start and end here, in either order; with a label selected, move its edge here"],
-  ["[ ]", "mark a stretch's start and end here, in either order, for X or ⌫; with one chosen, move that end"],
+  ["[ ]", "mark a stretch's start and end here, in either order, for X, H or ⌫; with one chosen, move that end"],
   ["A", "accept the selected suggestion as a label, of the kind it suggests (a commercial break if it has none)"],
   ["S", "split the selected label at the playhead: say, an ad read at the end of a break"],
   ["C", "Claude's labels (dashed outline): confirm the selected one, which makes it yours, and go to the next to check"],
@@ -22,6 +22,7 @@ export const HELP: [string, string][] = [
   ["N", "snapping on or off: moved times go to the nearest cut, edge or label edge"],
   ["drag", "on empty space in the labels row: a new label; along the time ruler: choose a stretch, as [ ] do; a label's edge: move it (paused while you drag)"],
   ["X", "exclude the chosen stretch: bad quality, never scored or trained on"],
+  ["H", "the chosen stretch is the intermission (halftime, the break between periods), in place of any it overlaps"],
   ["- =", "zoom the timeline out, in"],
   ["⌘Z ⌘⇧Z", "undo, redo"],
   ["\\", "hide or show this panel"],
@@ -56,7 +57,7 @@ export function Shortcuts({ isOpen, onOpenChange, children }: { isOpen: boolean;
           Click a label's start or end to close in on that edge, its length to frame it. Drag anywhere on the timeline to scrub; click a span
           to select it; drag a label's start or end to move it (where two labels touch, both move; hold ⌥ to move one). Pinch, or ⌥-scroll,
           on the timeline zooms around the pointer, anywhere else around the playhead; swipe sideways to pan. Right-click a label for its
-          kind, split and delete; the time ruler to exclude bad stretches. Changes save as you go.
+          kind, split and delete; the time ruler for intermissions and to exclude bad stretches. Changes save as you go.
         </Text>
         </Stack>
       }>
