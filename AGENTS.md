@@ -51,4 +51,6 @@ data or commit messages. A recording's source is `"recorder"`.
   `ticks_per_frame = 1`), then `./autogen.sh && ./configure && make` with Homebrew's include and lib paths.
 - Before committing (in `rust/`): `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`.
-- Land changes through squash-merged PRs. CI (GitHub Actions) runs fmt, tests and clippy as separate checks.
+- Land changes through squash-merged PRs. GitHub Actions checks the formatting and the labelling page. Clippy and the
+  tests need a Mac: `scripts/check.sh` runs them before every push (once per clone: `git config core.hooksPath .githooks`).
+  Say in the PR that they passed.
