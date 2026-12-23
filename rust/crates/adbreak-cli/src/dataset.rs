@@ -72,6 +72,11 @@ impl Dataset {
         self.db.save_labels(id, labels)
     }
 
+    /// Saves labels only if their current version is `expected` (see `adbreak_db::Db::save_labels_if`).
+    pub fn save_labels_if(&self, id: &str, expected: &str, labels: &Labels) -> Result<Option<String>> {
+        self.db.save_labels_if(id, Some(expected), labels)
+    }
+
     /// Adds or replaces sources (by name) in the recording's suggestions.
     pub fn save_sources(&self, id: &str, _rec: &Recording, sources: Vec<Source>) -> Result<()> {
         self.db.save_sources(id, &sources)

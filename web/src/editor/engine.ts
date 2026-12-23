@@ -537,17 +537,28 @@ export function createEngine(env) {
     clearTimeout(saveTimer); status("unsaved…");
     saveTimer = setTimeout(save, 500);
   }
+  // One save at a time: an edit made while a save is under way is saved after it, naming the version it returned
+  // (two saves in flight would both name the same version, and the server would refuse the second).
+  let saving = false, saveAgain = false;
   async function save() {
+    if (saving) { saveAgain = true; return; }
+    saving = true;
+    const id = S.id;
     try {
       // Name the version this page loaded: the server refuses a save over labels changed since (another tab, say).
-      const r = await fetch(`/api/recordings/${S.id}/labels`, { method: "PUT", headers: { "content-type": "application/json", "if-match": S.version || "" }, body: JSON.stringify(S.labels) });
+      const r = await fetch(`/api/recordings/${id}/labels`, { method: "PUT", headers: { "content-type": "application/json", "if-match": S.version || "" }, body: JSON.stringify(S.labels) });
       if (!r.ok) throw new Error(await r.text() || r.statusText);
       const saved = await r.json();
+      if (S.id !== id) return;
       S.version = r.headers.get("x-labels-version") || S.version;
-      S.labels.reviewed = saved.reviewed; status("saved"); draw();
+      S.labels.reviewed = saved.reviewed; status(saveAgain ? "unsaved…" : "saved"); draw();
       // Scores against the edited labels, for the row popovers.
-      api(`/api/recordings/${S.id}`).then((d) => { S.scores = d.scores || {}; }).catch(() => {});
-    } catch (e) { status("not saved: " + e.message, true); }
+      api(`/api/recordings/${id}`).then((d) => { if (S.id === id) S.scores = d.scores || {}; }).catch(() => {});
+    } catch (e) { saveAgain = false; status("not saved: " + e.message, true); }
+    finally {
+      saving = false;
+      if (saveAgain && S.id === id) { saveAgain = false; save(); } else saveAgain = false;
+    }
   }
 
   // Spans as sorted, non-overlapping lists: add a stretch (merging what it touches), or take one out.
@@ -734,8 +745,10 @@ export function createEngine(env) {
     sel = null; pending = null;
     const d = await api(`/api/recordings/${encodeURIComponent(id)}`);
     const sources = d.suggestions ? d.suggestions.sources : [];
-    undoStack = []; redoStack = []; last = JSON.stringify({ breaks: d.labels.breaks, reviewed: d.labels.reviewed, excluded: d.labels.excluded || [] });
+    undoStack = []; redoStack = [];
     S = { id, labels: d.labels, sources, scores: d.scores || {}, version: d.version || "", fingerprint: d.fingerprint || "", cues: [], covered: new Uint8Array(0), dur: d.labels.recording.duration };
+    // The loaded state, in the same form as every later one, so undoing back to it keeps every field.
+    last = snapshot();
     vs = 0; vspan = Math.max(S.dur, 1);
     const r = d.labels.recording;
     env.crumb(`${r.title} · ${r.channel} ${r.network} · ${new Date(r.start).toLocaleString()}`);
