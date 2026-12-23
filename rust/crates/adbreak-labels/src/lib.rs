@@ -9,7 +9,7 @@
 //! use adbreak_labels::{Break, Kind, Labels, Recording, Span, score};
 //! let mut labels = Labels::new(Recording { duration: 600.0, ..Default::default() });
 //! labels.reviewed = vec![Span::new(0.0, 600.0)];
-//! labels.breaks = vec![Break { start: 100.0, end: 220.0, kind: Kind::Ad }];
+//! labels.breaks = vec![Break::new(100.0, 220.0, Kind::Ad)];
 //! let s = score(&labels, &[Span::new(110.0, 220.0)]);
 //! assert_eq!(s.matched, 1);
 //! assert!(s.recall() > 0.9 && s.precision() == 1.0);
@@ -93,6 +93,26 @@ impl Kind {
     }
 }
 
+/// Who placed a label, or last changed or confirmed it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Author {
+    /// Not recorded: labels saved before labels had authors.
+    #[default]
+    Unknown,
+    /// A person. The labelling page makes every label it adds, moves or re-kinds a person's, and so does confirming
+    /// one (C).
+    Human,
+    /// Claude, labelling from the recording's pictures, sound, captions and the sources; no person has checked it.
+    Claude,
+}
+
+impl Author {
+    pub fn is_unknown(&self) -> bool {
+        *self == Author::Unknown
+    }
+}
+
 /// A labelled break.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Break {
@@ -100,12 +120,22 @@ pub struct Break {
     pub end: f64,
     #[serde(default)]
     pub kind: Kind,
+    /// Who placed it (absent from labels saved before labels had authors).
+    #[serde(default, skip_serializing_if = "Author::is_unknown")]
+    pub author: Author,
+}
+
+impl Break {
+    /// A label of `kind` over `start`–`end`, its author not recorded.
+    pub fn new(start: f64, end: f64, kind: Kind) -> Self {
+        Break { start, end, kind, author: Author::Unknown }
+    }
 }
 
 impl From<Span> for Break {
     /// A commercial break over `s`.
     fn from(s: Span) -> Self {
-        Break { start: s.start, end: s.end, kind: Kind::Ad }
+        Break::new(s.start, s.end, Kind::Ad)
     }
 }
 
@@ -448,7 +478,7 @@ mod tests {
             ..Default::default()
         });
         l.reviewed = vec![Span::new(0.0, 1000.0)];
-        l.breaks = breaks.iter().map(|&(start, end, kind)| Break { start, end, kind }).collect();
+        l.breaks = breaks.iter().map(|&(start, end, kind)| Break::new(start, end, kind)).collect();
         l
     }
 
@@ -515,6 +545,18 @@ mod tests {
     }
 
     #[test]
+    fn authors() {
+        // Labels saved before labels had authors read as unknown, and stay without the field when written back.
+        let b: Break = serde_json::from_str(r#"{"start": 1.0, "end": 2.0, "kind": "ad"}"#).unwrap();
+        assert_eq!(b.author, Author::Unknown);
+        assert!(!serde_json::to_string(&b).unwrap().contains("author"));
+        let b: Break = serde_json::from_str(r#"{"start": 1.0, "end": 2.0, "kind": "bumper", "author": "claude"}"#).unwrap();
+        assert_eq!((b.kind, b.author), (Kind::Bumper, Author::Claude));
+        assert!(serde_json::to_string(&Break { author: Author::Human, ..b }).unwrap().contains(r#""author":"human""#));
+        assert!(serde_json::from_str::<Author>(r#""model""#).is_err());
+    }
+
+    #[test]
     fn normalise_and_format() {
         let mut l = labels(&[(500.0, 600.0, Kind::Ad), (100.0, 200.0, Kind::Ad)]);
         l.reviewed = vec![Span::new(300.0, 1000.0), Span::new(0.0, 300.0)];
@@ -526,7 +568,7 @@ mod tests {
         let json = serde_json::to_string(&l).unwrap();
         assert!(json.contains(r#""kind":"ad""#));
         assert_eq!(serde_json::from_str::<Labels>(&json).unwrap(), l);
-        l.breaks.push(Break { start: 150.0, end: 160.0, kind: Kind::Ad });
+        l.breaks.push(Break::new(150.0, 160.0, Kind::Ad));
         assert!(l.normalise().is_err());
     }
 }

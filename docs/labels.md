@@ -89,6 +89,13 @@ Two things that look like advertising but are programme:
 The double box, ad read, bumper and credits outputs learn from far fewer examples than commercial breaks (minutes, against hours),
 so they are weak until more are labelled; every labelled one helps.
 
+## Who placed a label
+
+Each label records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
+and the sources). The labelling page makes every label it adds, moves, splits or re-kinds a person's, and accepting a
+suggestion is a person's choice too. Claude's labels show with a dashed outline until a person confirms them (**C**,
+which then goes on to the next one to check) or edits them. Labels saved before authors were recorded have none.
+
 ## Format
 
 ```json
@@ -96,8 +103,8 @@ so they are weak until more are labelled; every labelled one helps.
   "recording": { "...": "see adbreak_labels::Recording" },
   "reviewed": [{ "start": 0.0, "end": 5400.0 }],
   "breaks": [
-    { "start": 812.4, "end": 1003.1, "kind": "ad" },
-    { "start": 1003.1, "end": 1021.0, "kind": "ad_read" }
+    { "start": 812.4, "end": 1003.1, "kind": "ad", "author": "human" },
+    { "start": 1003.1, "end": 1021.0, "kind": "ad_read", "author": "claude" }
   ]
 }
 ```

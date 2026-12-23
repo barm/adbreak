@@ -194,6 +194,8 @@ export function createEngine(env) {
             c.fillText(name, x0 + 6, top + hh / 2 + 0.5); c.font = "12px -apple-system, system-ui, sans-serif";
           }
         }
+        // Claude's labels, until a person confirms or edits them: a dashed outline.
+        if (r.label && sp.author === "claude") { c.strokeStyle = "rgba(255,255,255,0.85)"; c.setLineDash([3, 3]); c.strokeRect(x0 + 0.5, top + 0.5, Math.max(2, x1 - x0) - 1, hh - 1); c.setLineDash([]); }
         const isSel = sel && ((sel.label && r.label && sel.i === j) || (sel.source && sel.source === r.source && sel.i === j && !r.label));
         if (isSel) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0, top - 1, Math.max(2, x1 - x0), hh + 2); c.lineWidth = 1; }
       });
@@ -518,7 +520,12 @@ export function createEngine(env) {
     saveTimer = setTimeout(save, 500);
   }
   let last = null;
+  // A label is known by where it is and its kind: one added, moved or re-kinded here becomes the labeller's.
+  function sig(b) { return `${b.start}|${b.end}|${b.kind || "ad"}`; }
   function changed() {
+    // Labels this change made or altered are a person's (one placed by Claude stays Claude's until then, or until C).
+    const before = new Set(last === null ? [] : JSON.parse(last).breaks.map(sig));
+    for (const b of S.labels.breaks) if (!before.has(sig(b))) b.author = "human";
     // Using bumper or credits in a recording says it labels them throughout (switch it off in the panel if not).
     const used = OPTIONAL_KINDS.filter((k) => S.labels.breaks.some((b) => b.kind === k));
     const have = S.labels.labelled_kinds || [];
@@ -637,6 +644,17 @@ export function createEngine(env) {
       case "s": case "S":
         if (b) splitBreak(sel.i, t); else status("select a label to split", true);
         break;
+      case "c": case "C": {
+        // Claude's labels: confirm the selected one as right (it becomes yours), then go to the next one to check.
+        if (b && b.author === "claude") { b.author = "human"; changed(); }
+        const from = b ? b.end : t, i = S.labels.breaks.findIndex((x) => x.author === "claude" && x.start >= from - 0.05);
+        const n = S.labels.breaks.filter((x) => x.author === "claude").length;
+        if (i < 0) { status(n ? `no more of Claude's labels after here (${n} earlier)` : "every label is checked"); break; }
+        sel = { label: true, i }; focusSpan(S.labels.breaks[i].start, S.labels.breaks[i].end); seek(Math.max(0, S.labels.breaks[i].start - 3));
+        status(`Claude's ${KIND_NAME[S.labels.breaks[i].kind || "ad"]}: C confirms it, or edit it (${n} to check)`);
+        renderList(); draw();
+        break;
+      }
       case "1": case "2": case "3": case "4": case "5": case "6":
         // The selected label's kind, by its place in KINDS (1 commercial break … 6 paid programming).
         if (b) { b.kind = KINDS[Number(k) - 1]; status(`${KIND_NAME[b.kind]}`); changed(); }
