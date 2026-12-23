@@ -2,7 +2,7 @@
 //! leave-one-out scores on the labelled recordings, and running the model again (`adbreak-ml` in `ml/`).
 
 use crate::dataset::Dataset;
-use adbreak_labels::{Kind, Score, score_kind};
+use adbreak_labels::{Kind, Score, Source, Suggestions, score_kind};
 use axum::{
     Json, Router,
     extract::State,
@@ -98,6 +98,8 @@ struct RecordingScore {
     comskip: Option<Scored>,
     /// The model trained only on other networks (`model-new-network`): how it does on a channel it hasn't seen.
     new_network: Option<Scored>,
+    /// 5-fold cross-validation by recording (`model-cv`): every labelled recording, by a model that never saw it.
+    cv: Option<Scored>,
     /// Per-second log loss and AUC of its commercial-break probability (`features/model-out.json`).
     log_loss: Option<f64>,
     auc: Option<f64>,
@@ -150,6 +152,20 @@ struct Coverage {
     new_network_f1: Option<f64>,
     #[serde(skip)]
     new_network: Option<Score>,
+}
+
+/// Sources `adbreak-ml evaluate` writes for every labelled recording from models that never saw it, so they are scored
+/// over all of them, held out or not: 5-fold cross-validation by recording (the headline), and other networks only.
+pub(crate) const EVERY_RECORDING: [&str; 2] = ["model-cv", "model-new-network"];
+
+/// Whether a source counts in a recording's score: one of EVERY_RECORDING written by the same `evaluate` run as its
+/// "model" source (an older run's would mix another model's results in), or any other on a held-out recording.
+pub(crate) fn counts(s: &Source, sugg: &Suggestions, held_out: bool) -> bool {
+    if EVERY_RECORDING.contains(&s.name.as_str()) {
+        sugg.sources.iter().find(|m| m.name == "model").is_none_or(|m| m.trained_on == s.trained_on)
+    } else {
+        held_out
+    }
 }
 
 const KINDS: [(Kind, &str); 5] =
@@ -233,6 +249,7 @@ fn overview(m: &Model) -> anyhow::Result<Overview> {
             title: e.recording.title.clone(),
             model: None,
             new_network: None,
+            cv: None,
             comskip: None,
             log_loss: None,
             auc: None,
@@ -266,11 +283,20 @@ fn overview(m: &Model) -> anyhow::Result<Overview> {
         c.breaks += labels.breaks.iter().filter(|b| b.kind == Kind::Ad && inside(b) > 0.0).count();
         c.double_box_seconds += labels.breaks.iter().filter(|b| b.kind == Kind::DoubleBox).map(inside).sum::<f64>();
         c.ad_read_seconds += labels.breaks.iter().filter(|b| b.kind == Kind::AdRead).map(inside).sum::<f64>();
-        if let Some(s) = src("model-new-network") {
+        if let Some(s) = src("model-new-network").filter(|s| counts(s, sugg, row.held_out)) {
             let sc = score_kind(labels, Kind::Ad, &s.spans(Kind::Ad));
             c.new_network.get_or_insert_with(Score::default).add(&sc);
             row.new_network = Some((&sc).into());
             add("model-new-network", Kind::Ad, "commercial break", &sc);
+        }
+        if let Some(s) = src("model-cv").filter(|s| counts(s, sugg, row.held_out)) {
+            for (k, name) in KINDS {
+                let sc = score_kind(labels, k, &s.spans(k));
+                if k == Kind::Ad {
+                    row.cv = Some((&sc).into());
+                }
+                add("model-cv", k, name, &sc);
+            }
         }
         if let Some(s) = src("comskip") {
             let sc = score_kind(labels, Kind::Ad, &s.spans(Kind::Ad));

@@ -34,8 +34,12 @@ export function HowItWorks({ ids, titles }: { ids: string[]; titles: Record<stri
           description="A recording's score (F1, log loss, AUC; the model rows on its labelling page) comes from the test model that left it out: how the model does on a show it has never seen. Fixed: the same split every run, changing only when recordings or labels change."
         />
         <ListItem
-          label="Inside each model, the trees also hold out a tenth of their training seconds"
-          description="To decide when to stop adding trees (the held-out log loss under Training). A fixed random tenth, seeded, so it's the same every run."
+          label="Five more test models, for the headline score"
+          description="Every labelled recording, held out or not, is scored by a model trained on the other four fifths of the recordings (5-fold cross-validation by recording, the same folds every run). It covers every network and genre labelled; the held-out set covers a few."
+        />
+        <ListItem
+          label="No early stopping inside a model"
+          description="The trees use all their training seconds and all 300 rounds. Stopping early would check a random tenth of the seconds, which are near-copies of their neighbours, so it never stopped and only threw that tenth away."
         />
         <ListItem
           label="The learning curve repeats the test with fewer recordings"

@@ -16,12 +16,13 @@ import { HowItWorks } from "./HowItWorks";
 import { useModel, kept, modelName, scoredOn, pct, secs, perHour, hours, mb, type Info, type Total } from "./model";
 
 /** One headline number of the installed model, with how it changed from the model it replaced. */
-function Metric({ label, value, unseen, change, better, up, help }: { label: string; value: string; unseen?: string; change?: string; better?: boolean; up?: boolean; help: string }) {
+function Metric({ label, value, held, unseen, change, better, up, help }: { label: string; value: string; held?: string; unseen?: string; change?: string; better?: boolean; up?: boolean; help: string }) {
   return (
     <Card>
       <VStack gap={1}>
         <Text type="label" color="secondary">{label}</Text>
         <Heading level={2}>{value}</Heading>
+        {held && <Text type="supporting" color="secondary">{held}</Text>}
         {unseen && <Text type="supporting" color="secondary">{`${unseen} on a network it hasn't seen`}</Text>}
         {change && (
           <HStack gap={1} vAlign="center">
@@ -40,9 +41,12 @@ export function ModelsPage() {
   const { m, busy, error, run } = useModel();
   const info = m?.info;
   const live = (source: string) => m?.totals.find((t) => t.kind === "commercial break" && t.source === source);
-  const now = live("model"), unseen = live("model-new-network");
+  // The headline: cross-validation over every labelled recording; the held-out set (or leave-one-out) beside it.
+  const cv = live("model-cv"), fixed = live("model"), unseen = live("model-new-network");
+  const now = cv ?? fixed;
   const prev = m?.history.find((h) => h.version !== info?.version);
-  const was = kept(prev, "model");
+  const was = kept(prev, cv ? "model-cv" : "model");
+  const heldLine = (f: (t: Total) => string) => (cv && fixed && m?.holdout.length ? `${f(fixed)} on the ${m.holdout.length} held-out recordings` : undefined);
   // A change against the previous model's scores from when it was trained (over the recordings labelled then).
   const delta = (cur: number | undefined, old: number | undefined, fmt: (x: number) => string, lowerIsBetter: boolean) => {
     if (cur === undefined || old === undefined || !prev) return {};
@@ -83,22 +87,22 @@ export function ModelsPage() {
             )}
             {now && (
               <Grid columns={{ minWidth: 220, max: 4, repeat: "fit" }} gap={4}>
-                <Metric label="F1, commercial breaks" value={pct(now.f1)} unseen={unseen && pct(unseen.f1)} {...delta(now.f1 * 100, was && was.f1 * 100, (x) => `${x.toFixed(1)} pts`, false)} help={`${now.matched} of ${now.breaks} breaks found`} />
-                <Metric label="Edge error, start / end" value={`${secs(now.start_error)} / ${secs(now.end_error)}`} unseen={unseen && `${secs(unseen.start_error)} / ${secs(unseen.end_error)}`} {...edgeDelta(now, was)} help="How far a found break's ends are from the labels" />
-                <Metric label="Show cut, per hour" value={perHour(now.wrongly_skipped_per_hour)} unseen={unseen && perHour(unseen.wrongly_skipped_per_hour)} {...delta(now.wrongly_skipped_per_hour, was?.wrongly_skipped_per_hour, perHour, true)} help="Programme a viewer would lose to skipping" />
-                <Metric label="Ads left, per hour" value={perHour(now.missed_per_hour)} unseen={unseen && perHour(unseen.missed_per_hour)} {...delta(now.missed_per_hour, was?.missed_per_hour, perHour, true)} help="Break time a viewer would still sit through" />
+                <Metric label="F1, commercial breaks" value={pct(now.f1)} held={heldLine((t) => pct(t.f1))} unseen={unseen && pct(unseen.f1)} {...delta(now.f1 * 100, was && was.f1 * 100, (x) => `${x.toFixed(1)} pts`, false)} help={`${now.matched} of ${now.breaks} breaks found`} />
+                <Metric label="Edge error, start / end" value={`${secs(now.start_error)} / ${secs(now.end_error)}`} held={heldLine((t) => `${secs(t.start_error)} / ${secs(t.end_error)}`)} unseen={unseen && `${secs(unseen.start_error)} / ${secs(unseen.end_error)}`} {...edgeDelta(now, was)} help="How far a found break's ends are from the labels" />
+                <Metric label="Show cut, per hour" value={perHour(now.wrongly_skipped_per_hour)} held={heldLine((t) => perHour(t.wrongly_skipped_per_hour))} unseen={unseen && perHour(unseen.wrongly_skipped_per_hour)} {...delta(now.wrongly_skipped_per_hour, was?.wrongly_skipped_per_hour, perHour, true)} help="Programme a viewer would lose to skipping" />
+                <Metric label="Ads left, per hour" value={perHour(now.missed_per_hour)} held={heldLine((t) => perHour(t.missed_per_hour))} unseen={unseen && perHour(unseen.missed_per_hour)} {...delta(now.missed_per_hour, was?.missed_per_hour, perHour, true)} help="Break time a viewer would still sit through" />
               </Grid>
             )}
             {m && (
               <Text type="supporting" color="secondary">
-                {`Scored on ${scoredOn(m)}, over their reviewed time; per recording on the Recordings page.`}
+                {`${cv ? `Scored by 5-fold cross-validation over every labelled recording, each by a model that never saw it; the held-out line: ${scoredOn(m)}` : `Scored on ${scoredOn(m)}`}. Over reviewed time; per recording on the Recordings page.`}
               </Text>
             )}
             {m && versions.length > 0 && (
               <Card>
                 <VStack gap={3}>
                   <Heading level={4}>Versions</Heading>
-                  <Text type="supporting" color="secondary">Newest first, each with its scores from when it was trained: on the held-out set from adbreak-0.5 on, leave-one-out before (over the recordings labelled then, so not quite comparable). Reinstalling one puts it back for recorders; they pick it up on their own.</Text>
+                  <Text type="supporting" color="secondary">Newest first, each with its scores from when it was trained: CV F1 by cross-validation over every labelled recording (from adbreak-0.7 on); F1 on the held-out set from adbreak-0.5 on, leave-one-out before (over the recordings labelled then, so not quite comparable). Reinstalling one puts it back for recorders; they pick it up on their own.</Text>
                   <Table
                     data={versions}
                     idKey="version"
@@ -109,6 +113,7 @@ export function ModelsPage() {
                       { key: "note", header: "What changed", renderCell: (h: Info) => h.note || "" },
                       { key: "exported_at", header: "Trained", renderCell: (h: Info) => new Date(h.exported_at).toLocaleDateString() },
                       { key: "trained_on", header: "Recordings", align: "end" as const, renderCell: (h: Info) => `${h.trained_on.length}` },
+                      { key: "cv", header: "CV F1", align: "end" as const, renderCell: (h: Info) => (kept(h, "model-cv") ? pct(kept(h, "model-cv")!.f1) : "") },
                       { key: "f1", header: "F1", align: "end" as const, renderCell: (h: Info) => (kept(h, "model") ? pct(kept(h, "model")!.f1) : "") },
                       { key: "edges", header: "Start / end error", align: "end" as const, renderCell: (h: Info) => { const t = kept(h, "model"); return t ? `${secs(t.start_error)} / ${secs(t.end_error)}` : ""; } },
                       { key: "cut", header: "Show cut / h", align: "end" as const, renderCell: (h: Info) => (kept(h, "model") ? perHour(kept(h, "model")!.wrongly_skipped_per_hour) : "") },
@@ -125,7 +130,7 @@ export function ModelsPage() {
                 <Card>
                   <VStack gap={3}>
                     <Heading level={4}>All scores</Heading>
-                    <Text type="supporting" color="secondary">{`The installed model's outputs and Comskip, on ${scoredOn(m)}. model-new-network trains only on other networks: the closer test of a channel it hasn't seen.`}</Text>
+                    <Text type="supporting" color="secondary">{`The installed model's outputs and Comskip, on ${scoredOn(m)}. model-cv: 5-fold cross-validation by recording over every labelled one. model-new-network trains only on other networks: the closer test of a channel it hasn't seen.`}</Text>
                     <Table
                       data={m.totals.map((t, i) => ({ ...t, i }))}
                       idKey="i"
