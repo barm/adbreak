@@ -18,7 +18,9 @@ pub struct Post {
     /// Shortest and longest, seconds.
     pub min_len: usize,
     pub max_len: usize,
-    /// At least `side_play` of the `side` seconds before it and after it must be play.
+    /// At least `side_play` of the `side` seconds before it and after it must be play. Half an hour, not less: two
+    /// commercial breaks late in a half are a third of its last fifteen minutes, and a true start turned down for
+    /// that leaves an earlier one, before them.
     pub side: usize,
     pub side_play: f64,
     /// Play for `edge_play` seconds or more within `edge` seconds of an end is the game, not a highlight: the
@@ -98,7 +100,7 @@ fn to_play(on: &[bool], a: usize, b: usize, post: &Post) -> (usize, usize) {
 mod tests {
     use super::*;
 
-    const POST: Post = Post { threshold: 0.5, allow: 0.3, min_len: 540, max_len: 2100, side: 900, side_play: 0.5, edge: 45, edge_play: 5 };
+    const POST: Post = Post { threshold: 0.5, allow: 0.3, min_len: 540, max_len: 2100, side: 1800, side_play: 0.5, edge: 45, edge_play: 5 };
 
     /// Seconds of play (1) and not (0), as (play, seconds).
     fn game(parts: &[(f64, usize)]) -> Vec<f64> {
@@ -126,6 +128,15 @@ mod tests {
         let g = |kick, play| [half(3600), vec![(0.9, 90), (0.1, 20), (0.9, play), (0.1, 800), (0.9, kick), (0.1, 25)], half(3600)].concat();
         assert_eq!(spans(&find(&game(&g(10, 8)), &POST)), [(3718.0, 4518.0)]);
         assert_eq!(spans(&find(&game(&g(4, 4)), &POST)), [(3690.0, 4543.0)], "a moment that looks like play isn't");
+    }
+
+    #[test]
+    fn breaks_just_before_it_do_not_move_its_start() {
+        // The half ends with two long breaks and little play around them, under half of its last fifteen minutes.
+        let end = vec![(0.9, 90), (0.1, 250), (0.9, 120), (0.1, 250), (0.9, 200), (0.1, 800)];
+        let g = game(&[half(3600), end, half(3600)].concat());
+        assert_eq!(spans(&find(&g, &POST)), [(4510.0, 5310.0)]);
+        assert_eq!(spans(&find(&g, &Post { side: 900, ..POST })), [(4060.0, 5310.0)], "what fifteen minutes would do");
     }
 
     #[test]
