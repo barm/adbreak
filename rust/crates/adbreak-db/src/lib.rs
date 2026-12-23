@@ -166,9 +166,23 @@ impl Db {
 
     /// Saves the recording's labels (keeping the save in its history); returns their new version.
     pub fn save_labels(&self, id: &str, labels: &Labels) -> Result<String> {
+        Ok(self.save_labels_if(id, None, labels)?.expect("an unconditional save happens"))
+    }
+
+    /// Saves the recording's labels only if their current version is `expected` ("" for none yet), checked in the
+    /// same transaction as the write, so two saves can't both pass the check. Returns the new version, or `None`
+    /// (nothing written) if the labels had changed. `expected: None` saves whatever is there.
+    pub fn save_labels_if(&self, id: &str, expected: Option<&str>, labels: &Labels) -> Result<Option<String>> {
         let t = serde_json::to_string(labels)?;
         let mut c = self.conn();
-        let tx = c.transaction()?;
+        // Immediate: take the write lock before reading the version, so no other writer gets in between.
+        let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        if let Some(expected) = expected {
+            let cur: Option<String> = tx.query_row("SELECT labels FROM labels WHERE id = ?1", [id], |r| r.get(0)).optional()?;
+            if cur.map(|t| fnv(t.as_bytes())).unwrap_or_default() != expected {
+                return Ok(None);
+            }
+        }
         tx.execute(
             "INSERT INTO labels (id, labels) VALUES (?1, ?2)
              ON CONFLICT(id) DO UPDATE SET labels = excluded.labels, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')",
@@ -176,7 +190,7 @@ impl Db {
         )?;
         tx.execute("INSERT INTO label_history (id, labels) VALUES (?1, ?2)", params![id, t])?;
         tx.commit()?;
-        Ok(fnv(t.as_bytes()))
+        Ok(Some(fnv(t.as_bytes())))
     }
 
     /// The recording's sources, by name.
@@ -453,6 +467,11 @@ mod tests {
         l.breaks[0].end = 210.0;
         let v2 = db.save_labels(&id, &l).unwrap();
         assert_ne!(v1, v2);
+        // A save from an older version is refused and writes nothing; one from the current version goes through.
+        l.breaks[0].end = 220.0;
+        assert_eq!(db.save_labels_if(&id, Some(&v1), &l).unwrap(), None);
+        assert_eq!(db.labels_version(&id).unwrap(), v2);
+        l.breaks[0].end = 210.0;
         assert_ne!(fp1, db.fingerprint().unwrap(), "a label change changes the fingerprint");
         let saves: i64 = db.conn().query_row("SELECT count(*) FROM label_history WHERE id = ?1", [&id], |r| r.get(0)).unwrap();
         assert_eq!(saves, 2, "every save is kept");

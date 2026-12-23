@@ -205,17 +205,16 @@ async fn show(State(data): State<Shared>, Path(id): Path<String>) -> Result<Json
 /// page) is refused rather than writing over the newer labels.
 async fn save(State(data): State<Shared>, Path(id): Path<String>, headers: HeaderMap, Json(mut labels): Json<Labels>) -> Result<Response, Error> {
     let id = data.resolve(&id)?;
-    let current = version(&data, &id);
-    let sent = headers.get(header::IF_MATCH).and_then(|v| v.to_str().ok()).unwrap_or("-");
-    if sent != current {
+    let sent = headers.get(header::IF_MATCH).and_then(|v| v.to_str().ok()).unwrap_or("-").to_string();
+    labels.recording = data.entry(&id)?.recording;
+    labels.normalise().map_err(anyhow::Error::msg)?;
+    // The version check and the write are one transaction: of two saves from the same version, one wins.
+    let Some(v) = data.save_labels_if(&id, &sent, &labels)? else {
         return Err(Error(
             StatusCode::CONFLICT,
             anyhow::anyhow!("these labels were changed since this page loaded them (another tab or browser, or an update): reload the page"),
         ));
-    }
-    labels.recording = data.entry(&id)?.recording;
-    labels.normalise().map_err(anyhow::Error::msg)?;
-    let v = data.save_labels(&id, &labels)?;
+    };
     let mut r = Json(labels).into_response();
     r.headers_mut().insert("x-labels-version", v.parse()?);
     Ok(r)
