@@ -430,11 +430,17 @@ pub async fn watch_inbox(m: Arc<Model>, inbox: PathBuf) {
         Ok(e) => e,
         Err(e) => return eprintln!("inbox: can't find this program to run ingest: {e}"),
     };
-    if let Err(e) = std::fs::create_dir_all(&inbox) {
-        return eprintln!("inbox: can't create {}: {e}", inbox.display());
-    }
-    eprintln!("watching {} for recordings to ingest", inbox.display());
+    // The folder may be on a network share that mounts after this starts (a reboot), so keep trying.
+    let mut watching = None;
     loop {
+        let found = std::fs::create_dir_all(&inbox);
+        if watching != Some(found.is_ok()) {
+            watching = Some(found.is_ok());
+            match &found {
+                Ok(()) => eprintln!("watching {} for recordings to ingest", inbox.display()),
+                Err(e) => eprintln!("inbox: can't create {}: {e}; trying again every minute", inbox.display()),
+            }
+        }
         for dir in ready(&inbox) {
             let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
             {
