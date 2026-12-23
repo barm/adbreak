@@ -68,7 +68,7 @@ pub fn find(play: &[f64], post: &Post) -> Vec<Break> {
 mod tests {
     use super::*;
 
-    const POST: Post = Post { threshold: 0.4, allow: 0.3, min_len: 420, max_len: 2100, side: 900, side_play: 0.5 };
+    const POST: Post = Post { threshold: 0.5, allow: 0.3, min_len: 540, max_len: 2100, side: 900, side_play: 0.5 };
 
     /// Seconds of play (1) and not (0), as (play, seconds).
     fn game(parts: &[(f64, usize)]) -> Vec<f64> {
