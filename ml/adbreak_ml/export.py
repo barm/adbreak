@@ -80,12 +80,13 @@ POST = {"threshold": 0.5, "min_len": 30.0, "max_gap": 15.0, "snap": 20.0, "snap_
 # The other kinds come from the picture alone, averaged over ±KIND_SMOOTH s: with minutes of examples, trees on the
 # other inputs learn the examples rather than the kind (leave-one-out AUC 0.64 against 0.82 for ad reads, 0.76
 # against 0.94 for double boxes). Their runs are short (an ad read is often under 10 s): shorter runs kept, smaller
-# gaps closed, nearer edges; thresholds from leave-one-out.
+# gaps closed, nearer edges; thresholds from cross-validation. The ad read's is high because its model is balanced and
+# ad reads are rare: at 0.4 nine in ten of the seconds it marked were not ad reads.
 KIND_SMOOTH = 5
 # Folds of the cross-validation that gives the headline score (`evaluate`, source "model-cv").
 CV_FOLDS = 5
 KIND_POST = {"double_box": {"threshold": 0.5, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
-             "ad_read": {"threshold": 0.4, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
+             "ad_read": {"threshold": 0.75, "min_len": 4.0, "max_gap": 3.0, "snap": 3.0},
              "bumper": {"threshold": 0.5, "min_len": 2.0, "max_gap": 2.0, "snap": 3.0},
              "credits": {"threshold": 0.5, "min_len": 5.0, "max_gap": 3.0, "snap": 3.0}}
 
