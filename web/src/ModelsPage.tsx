@@ -130,7 +130,7 @@ export function ModelsPage() {
                 <Card>
                   <VStack gap={3}>
                     <Heading level={4}>All scores</Heading>
-                    <Text type="supporting" color="secondary">{`The installed model's outputs and Comskip, on ${scoredOn(m)}. model-cv: 5-fold cross-validation by recording over every labelled one. model-new-network trains only on other networks: the closer test of a channel it hasn't seen.`}</Text>
+                    <Text type="supporting" color="secondary">{`The installed model's outputs, on ${scoredOn(m)}. model-cv: 5-fold cross-validation by recording over every labelled one. model-new-network trains only on other networks: the closer test of a channel it hasn't seen.`}</Text>
                     <Table
                       data={m.totals.map((t, i) => ({ ...t, i }))}
                       idKey="i"

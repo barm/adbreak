@@ -93,9 +93,8 @@ impl From<&Score> for Scored {
 struct RecordingScore {
     id: String,
     title: String,
-    /// The model's commercial breaks against the labels, and Comskip's for comparison.
+    /// The model's commercial breaks against the labels.
     model: Option<Scored>,
-    comskip: Option<Scored>,
     /// The model trained only on other networks (`model-new-network`): how it does on a channel it hasn't seen.
     new_network: Option<Scored>,
     /// 5-fold cross-validation by recording (`model-cv`): every labelled recording, by a model that never saw it.
@@ -172,7 +171,7 @@ const KINDS: [(Kind, &str); 5] =
     [(Kind::Ad, "commercial break"), (Kind::DoubleBox, "double box"), (Kind::AdRead, "ad read"), (Kind::Bumper, "bumper"), (Kind::Credits, "credits")];
 
 /// Writes `scores.json` beside the installed model: the commercial-break totals of the scores just computed (its
-/// leave-one-out and new-network runs, and Comskip's for comparison).
+/// leave-one-out and new-network runs).
 fn save_scores(m: &Model) -> anyhow::Result<()> {
     let o = overview(m)?;
     let totals: Vec<&KindScore> = o.totals.iter().filter(|t| t.kind == "commercial break").collect();
@@ -250,7 +249,6 @@ fn overview(m: &Model) -> anyhow::Result<Overview> {
             model: None,
             new_network: None,
             cv: None,
-            comskip: None,
             log_loss: None,
             auc: None,
             how: String::new(),
@@ -296,13 +294,6 @@ fn overview(m: &Model) -> anyhow::Result<Overview> {
                     row.cv = Some((&sc).into());
                 }
                 add("model-cv", k, name, &sc);
-            }
-        }
-        if let Some(s) = src("comskip") {
-            let sc = score_kind(labels, Kind::Ad, &s.spans(Kind::Ad));
-            row.comskip = Some((&sc).into());
-            if scored {
-                add("comskip", Kind::Ad, "commercial break", &sc); // over the same recordings as the model
             }
         }
         if let Some(s) = src("model").filter(|_| !scored) {

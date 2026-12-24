@@ -1,4 +1,4 @@
-"""The dataset as the training code sees it: recordings, per-second labels, frames and their embeddings.
+"""The dataset as the training code sees it: recordings, per-second labels, and the sources they are compared with.
 
 Recordings, labels and suggestions come from the adbreak database (``ADBREAK_DB``, default
 ``~/Library/Application Support/adbreak/adbreak.db``; ``adbreak-db``), shared with the app; media and cached features
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -189,26 +188,3 @@ def play_labels(rec: Recording, times: np.ndarray) -> np.ndarray:
     for b in ads + rec.labels.get("excluded", []):
         y[(times >= b["start"]) & (times < b["end"])] = IGNORE
     return y
-
-
-def frames(rec: Recording, fps: float = 1.0, size: int = 256):
-    """Yields (time, RGB uint8 array size×size) from the recording's copy, the whole picture squashed to a square
-    (no crop: the network logo is in a corner). Decoded by ffmpeg for now."""
-    cmd = ["/opt/homebrew/bin/ffmpeg", "-nostdin", "-v", "error", "-i", str(rec.media),
-           "-vf", f"fps={fps}:round=down,scale={size}:{size}:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
-    n, frame = 0, size * size * 3
-    assert p.stdout
-    while buf := p.stdout.read(frame):
-        if len(buf) < frame:
-            break
-        # fps filter with round=down puts frame n at n/fps.
-        yield n / fps, np.frombuffer(buf, np.uint8).reshape(size, size, 3)
-        n += 1
-    if p.wait() != 0:
-        raise RuntimeError(f"ffmpeg failed on {rec.media}")
-
-
-def load_features(rec: Recording, name: str) -> tuple[np.ndarray, np.ndarray]:
-    z = np.load(rec.features(name))
-    return z["t"], z["x"]

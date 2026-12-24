@@ -1,16 +1,13 @@
 [project]
 name = "adbreak-ml"
 version = "0.1.0"
-description = "Training for adbreak: frame embeddings, per-second labels, baselines, later fusion and Core ML export"
+description = "Training for adbreak: the model from per-second inputs and labels, its scores, and the export a recorder runs"
 requires-python = ">=3.12"
 dependencies = [
   "adbreak-rs",
   "numpy>=2",
-  "open_clip_torch>=3",
-  "pillow>=11",
   "scikit-learn>=1.6",
-  "timm>=1",
-  "torch>=2.6",
+  "scipy>=1.14",
 ]
 
 [project.scripts]

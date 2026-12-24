@@ -73,7 +73,6 @@ export function RecordingList() {
     { key: "edges", header: "Start / end", align: "end" as const, renderCell: (r: Row) => (s(r)?.model?.matched ? `${secs(s(r)!.model!.start_error)} / ${secs(s(r)!.model!.end_error)}` : "") },
     { key: "cut", header: "Show cut / h", align: "end" as const, renderCell: (r: Row) => (s(r)?.model ? perHour(s(r)!.model!.wrongly_skipped_per_hour) : "") },
     { key: "left", header: "Ads left / h", align: "end" as const, renderCell: (r: Row) => (s(r)?.model ? perHour(s(r)!.model!.missed_per_hour) : "") },
-    { key: "comskip", header: "Comskip", align: "end" as const, renderCell: (r: Row) => (s(r)?.comskip ? pct(s(r)!.comskip!.f1) : "") },
     {
       key: "role",
       header: "Model",

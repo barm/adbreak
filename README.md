@@ -42,7 +42,8 @@ score is also on a network or show the model didn't see in training:
 | [Comskip](https://github.com/erikkaashoek/Comskip) | 97% | 68% | 80% | |
 | `logo-detector`: black-and-silent edges plus the corner logo, no learning (`crates/adbreak`, the first approach) | 77% | 29% | 43% | |
 
-Precision and recall are by the second; F1 combines them. Comskip rarely marks programme as a break but cuts breaks
+Precision and recall are by the second; F1 combines them. Comskip (scored once, when this table was made; adbreak
+doesn't run it) rarely marks programme as a break but cuts breaks
 short and misses some; the logo approach fails on networks without a corner logo (CBS) and when the logo isn't
 learned. The labels were made by an AI assistant from the recordings' frames and haven't all been checked by a
 person yet (each file says how it was made).
@@ -103,15 +104,15 @@ in well under a second, with no decoding. Sent with the recording (below), they 
 # grants such as Network Volumes (a media store on a NAS) survive reinstalls. See the script for its settings.
 scripts/install.sh
 
-# All at once: import, the automatic sources (not Comskip), the model's inputs and its draft (the steps below).
+# All at once: import, the automatic sources, the model's inputs and its draft (the steps below).
 adbreak ingest /path/to/export
 
 # Or step by step. Add a recording from an import directory (below): keeps a 360p copy and the captions in the media store.
 adbreak import /path/to/export
 
-# What the automatic sources think (Comskip if installed, the captions, the logo detector), the model's inputs, and the
-# shot cuts (for the labelling page to show and snap to).
-adbreak suggest 2026-11-24_2.1_32 --comskip ~/src/comskip/comskip
+# What the automatic sources think (the captions, the logo detector), the model's inputs, and the shot
+# cuts (for the labelling page to show and snap to).
+adbreak suggest 2026-11-24_2.1_32
 adbreak features 2026-11-24_2.1_32
 adbreak cuts 2026-11-24_2.1_32
 
@@ -141,7 +142,7 @@ quality: never scored or trained on), `H` marks it as the game's intermission, `
 commercial breaks, and shows how much double box and ad read time each source marked.
 
 The copy is 640×360 HEVC with every picture (break edges are a few pictures long), mono AAC, and a byte-range
-playlist to seek by: about 0.6 GB for 3.5 hours. Comskip finds the same breaks in it as in the original, to 0.02 s.
+playlist to seek by: about 0.6 GB for 3.5 hours.
 
 ## Next
 

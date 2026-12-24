@@ -4,7 +4,7 @@
 //!
 //! - `adbreak import <dir>` adds a recording: a low-resolution copy and its captions to the media store,
 //!   its metadata (and any suggestions or labels it came with) to the dataset.
-//! - `adbreak suggest <id>` asks the automatic sources (the captions, the logo detector; Comskip if asked).
+//! - `adbreak suggest <id>` asks the automatic sources (the captions, the logo detector).
 //! - `adbreak label` serves a page to review recordings against the suggestions and save labels.
 //! - `adbreak eval` scores every source against the labels.
 
@@ -53,8 +53,8 @@ enum Cmd {
         height: u32,
     },
     /// Everything a new recording needs before labelling, in one step: import it, ask the automatic sources (as
-    /// `suggest`, but not Comskip, which only `suggest --comskip` runs now), compute the model's inputs (as
-    /// `features`) and have the model draft its breaks (`adbreak-ml evaluate --only`, if the ML project is there).
+    /// `suggest`), compute the model's inputs (as `features`) and have the model draft its breaks (`adbreak-ml evaluate
+    /// --only`, if the ML project is there).
     Ingest {
         /// Import directories (as for `import`).
         #[arg(required = true)]
@@ -69,14 +69,11 @@ enum Cmd {
         #[arg(long)]
         remove: bool,
     },
-    /// Ask Comskip, the captions and the logo detector where a recording's breaks are.
+    /// Ask the captions and the logo detector where a recording's breaks are.
     Suggest {
         /// Recordings: their dataset id, or a unique part of it such as the job number.
         #[arg(required = true)]
         ids: Vec<String>,
-        /// Comskip binary (default: `comskip` on PATH; skipped if there is none).
-        #[arg(long, env = "ADBREAK_COMSKIP")]
-        comskip: Option<PathBuf>,
         /// Only the captions: no decoding.
         #[arg(long)]
         quick: bool,
@@ -132,12 +129,10 @@ enum Cmd {
         #[command(subcommand)]
         cmd: Option<HoldoutCmd>,
     },
-    /// Time the break scan on a media file against Comskip on the same file (see `bench.rs`).
+    /// Time the break scan on a media file (see `bench.rs`).
     Bench {
         /// A recording's media: a fragmented MP4 (HEVC, AAC), a recorder's or a copy in the media store.
         media: PathBuf,
-        #[arg(long, env = "ADBREAK_COMSKIP")]
-        comskip: Option<PathBuf>,
         #[arg(long, env = "ADBREAK_MODEL_DIR", default_value_os_t = adbreak_db::default_model_dir())]
         model_dir: PathBuf,
     },
@@ -198,7 +193,7 @@ async fn main() -> Result<()> {
         Cmd::Ingest { dirs, model_dir, ml, remove } => {
             for d in dirs {
                 let id = import(&data, &d, 360)?;
-                suggest(&data, &id, None, true)?;
+                suggest(&data, &id, true)?;
                 features::compute(&data, &id, &model_dir, None, false)?;
                 features::compute(&data, &id, &model_dir, Some(&d.join("media.mp4")), false)?;
                 cuts::compute(&data, &id, false)?;
@@ -209,13 +204,9 @@ async fn main() -> Result<()> {
                 eprintln!("ingested {id}");
             }
         }
-        Cmd::Suggest { ids, comskip, quick } => {
-            let comskip = if quick { None } else { tools::find(comskip.as_deref(), "comskip") };
-            if !quick && comskip.is_none() {
-                eprintln!("no Comskip found (--comskip or ADBREAK_COMSKIP); skipping it");
-            }
+        Cmd::Suggest { ids, quick } => {
             for name in ids {
-                suggest(&data, &data.resolve(&name)?, comskip.clone(), !quick)?;
+                suggest(&data, &data.resolve(&name)?, !quick)?;
             }
         }
         Cmd::Cuts { ids, force } => {
@@ -249,7 +240,7 @@ async fn main() -> Result<()> {
             }
             println!("{} held out, {:.1} h", held.len(), secs / 3600.0);
         }
-        Cmd::Bench { media, comskip, model_dir } => bench::run(&media, &model_dir, tools::find(comskip.as_deref(), "comskip").as_deref())?,
+        Cmd::Bench { media, model_dir } => bench::run(&media, &model_dir)?,
         Cmd::Dataset { cmd: DatasetCmd::Export { dir } } => {
             let n = data.db.export_dir(&dir)?;
             eprintln!("wrote {n} recordings to {}", dir.display());
@@ -332,7 +323,7 @@ fn draft(data: &Dataset, ml: &Path, id: &str) -> Result<()> {
     Ok(())
 }
 
-fn suggest(data: &Dataset, id: &str, comskip: Option<PathBuf>, detector: bool) -> Result<()> {
+fn suggest(data: &Dataset, id: &str, detector: bool) -> Result<()> {
     let e = data.entry(id)?;
     let rec = &e.recording;
     let dir = data.media_dir(id);
@@ -345,32 +336,20 @@ fn suggest(data: &Dataset, id: &str, comskip: Option<PathBuf>, detector: bool) -
         let detail = format!("uncaptioned: window {} s, coverage < {}, at least {} s", q.window, q.max_coverage, q.min_secs);
         sources.push(Source { name: "captions".into(), detail, breaks, trained_on: String::new() });
     }
-    if comskip.is_some() || detector {
+    if detector {
         let media = dir.join("media.mp4");
         if !media.is_file() {
             bail!("no media for {id} in {} (import it again)", dir.display());
         }
-        let work = std::env::temp_dir().join(format!("adbreak-{id}"));
-        std::fs::create_dir_all(&work)?;
         let started = std::time::Instant::now();
-        let (m1, w1) = (media.clone(), work.clone());
-        let cs = comskip.map(|c| std::thread::spawn(move || tools::comskip(&c, &m1, &w1)));
-        let det = detector.then(|| std::thread::spawn(move || tools::detect(&media)));
-        if let Some(t) = cs {
-            let (breaks, version) = t.join().expect("comskip thread")?;
-            sources.push(Source { name: "comskip".into(), detail: version, breaks: breaks.into_iter().map(Into::into).collect(), trained_on: String::new() });
-        }
-        if let Some(t) = det {
-            let breaks = t.join().expect("detector thread")?;
-            sources.push(Source {
-                name: "logo-detector".into(),
-                detail: format!("logo detector (crates/adbreak) {}, defaults", env!("CARGO_PKG_VERSION")),
-                breaks: breaks.into_iter().map(Into::into).collect(),
-                trained_on: String::new(),
-            });
-        }
-        eprintln!("  sources ran in {:.0} s", started.elapsed().as_secs_f64());
-        std::fs::remove_dir_all(&work)?;
+        let breaks = tools::detect(&media)?;
+        sources.push(Source {
+            name: "logo-detector".into(),
+            detail: format!("logo detector (crates/adbreak) {}, defaults", env!("CARGO_PKG_VERSION")),
+            breaks: breaks.into_iter().map(Into::into).collect(),
+            trained_on: String::new(),
+        });
+        eprintln!("  the detector ran in {:.0} s", started.elapsed().as_secs_f64());
     }
     for s in &sources {
         eprintln!("  {:9} {:3} breaks, {:5.0} s", s.name, s.breaks.len(), s.breaks.iter().map(|b| b.span().len()).fold(0.0, |a, b| a + b));

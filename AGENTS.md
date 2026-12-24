@@ -26,8 +26,7 @@ data or commit messages. A recording's source is `"recorder"`.
     identity and a fixed identifier (`ADBREAK_SIGN_ID`), so macOS privacy grants (Network Volumes for a media store
     on a network share) survive reinstalls. Ad-hoc signed, reads from the share hang rather than fail.
   - New self-contained functionality gets its own crate.
-- `ml/` Python (uv): `features`/`baseline`/`fusion` (experiments on Python-computed features), `evaluate` and
-  `export` (the shipped model, on the Rust-computed `rust-v1` features, and `full-v1` from the full-resolution recording where ingest had it). See `ml/README.md`.
+- `ml/` Python (uv): `evaluate` and `export` (the shipped model, on the Rust-computed `rust-v1` features, and `full-v1` from the full-resolution recording where ingest had it). See `ml/README.md`.
 - `web/` the Adbreak app: Recordings (labelling; each recording's scores; by channel), Models (the installed model's
   headline scores against the one it replaced, every version with Reinstall, the learning curve) and Runs (start a
   run of `adbreak-ml` in `ml/` through uv, follow it, and every past run: `adbreak label --ml`, `--model`;
@@ -46,9 +45,6 @@ data or commit messages. A recording's source is `"recorder"`.
   JSON (`adbreak_db`, `ml/adbreak_ml/data.py`): keep both sides the same. The copy
   (`media.mp4`, `index.m3u8`), captions and features live in the media store (`ADBREAK_MEDIA`, default
   `~/Movies/adbreak`) and are never committed: broadcasts can't be redistributed.
-- Comskip 0.83 doesn't build against ffmpeg 8+: `ticks_per_frame` is gone. In `mpeg2dec.c`, replace the
-  `TICKS_PER_FRAME` macro's use of it with a `static int ticks_override` (set where it assigned
-  `ticks_per_frame = 1`), then `./autogen.sh && ./configure && make` with Homebrew's include and lib paths.
 - Before committing (in `rust/`): `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`.
 - Land changes through squash-merged PRs. GitHub Actions checks the formatting and the labelling page. Clippy and the

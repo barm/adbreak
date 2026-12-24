@@ -478,10 +478,10 @@ mod tests {
 
         let s =
             |name: &str, end: f64| Source { name: name.into(), detail: String::new(), breaks: vec![Span::new(100.0, end).into()], trained_on: String::new() };
-        db.save_sources(&id, &[s("comskip", 200.0), s("model", 190.0)]).unwrap();
+        db.save_sources(&id, &[s("captions", 200.0), s("model", 190.0)]).unwrap();
         db.save_sources(&id, &[s("model", 195.0)]).unwrap();
         let got = db.suggestions(&id).unwrap().unwrap();
-        assert_eq!(got.sources.iter().map(|s| (s.name.as_str(), s.breaks[0].end)).collect::<Vec<_>>(), vec![("comskip", 200.0), ("model", 195.0)]);
+        assert_eq!(got.sources.iter().map(|s| (s.name.as_str(), s.breaks[0].end)).collect::<Vec<_>>(), vec![("captions", 200.0), ("model", 195.0)]);
 
         // A snapshot and back gives the same dataset, labels version included.
         let snap = dir.join("snap");

@@ -27,16 +27,7 @@ uv run adbreak-ml install --version V  # put a kept model back (recorders pick i
 cd .. && adbreak eval --each         # scores every source
 ```
 
-The commands below are the experiments that led there, on features Python computes itself (ffmpeg decoding).
-
-```sh
-cd ml
-uv sync
-uv run adbreak-ml features   # frame embeddings (MobileCLIP2-S0, 1 fps, GPU), caption and black/silence features
-uv run adbreak-ml baseline   # frame-only baselines, leave-one-recording-out; written as suggestions
-uv run adbreak-ml fusion     # the fusion model; written as the "fusion" suggestion
-cd .. && adbreak eval --each # scores them next to Comskip
-```
+## How it learns
 
 - Frames are the whole picture squashed to 256×256, not centre-cropped: the network logo is in a corner.
 - Per-second labels: break (commercial break), programme (ad reads included), or ignored (unreviewed, double box,
@@ -50,7 +41,7 @@ cd .. && adbreak eval --each # scores them next to Comskip
 
 ## Fusion
 
-`adbreak_ml/fusion.py` turns per-second evidence into breaks:
+`adbreak_ml/export.py` turns per-second evidence into breaks:
 
 - the frame classifier's break probability (each recording scored by a classifier trained on the others);
 - the caption on screen: whether captions exist, whether one is visible, roll-up or pop-on, a new cue; and two
@@ -65,7 +56,9 @@ cd .. && adbreak eval --each # scores them next to Comskip
 Training also sees each captioned recording with its captions removed, so the model learns to decide without them
 (some recordings have none). Unlabelled recordings get a first draft from models trained on every labelled one.
 
-## Results so far (3 recordings, 65 breaks, every score leave-one-recording-out)
+## First results (3 recordings, 65 breaks, every score leave-one-recording-out)
+
+From the experiments this grew out of, on features Python computed itself; `adbreak eval` has the current scores.
 
 | source | NBC game | FOX news | CBS late night | all (F1) |
 |---|---|---|---|---|

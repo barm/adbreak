@@ -2,7 +2,7 @@
 //!
 //! A recording's labels say where its breaks are, as checked by a person, and which parts of it were checked
 //! (`reviewed`): scoring only counts those, so a recording can be labelled a bit at a time. Suggestions are what
-//! the automatic sources (Comskip, captions, a detector) said about the same recording, kept beside the labels to
+//! the automatic sources (captions, a detector) said about the same recording, kept beside the labels to
 //! review against. Both are JSON; times are seconds from the start of the recording's media.
 //!
 //! ```
@@ -310,7 +310,7 @@ pub struct Suggestions {
 /// One source's opinion.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Source {
-    /// e.g. `"comskip"`, `"captions"`, `"logo-detector"`, `"model"`.
+    /// e.g. `"captions"`, `"logo-detector"`, `"model"`.
     pub name: String,
     /// Version or settings, so results from different runs can be told apart.
     #[serde(default, skip_serializing_if = "String::is_empty")]
