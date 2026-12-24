@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 18,
+    "channel": "2.1",
+    "network": "KTVU-HD",
+    "title": "Rams at 49ers",
+    "start": "2026-12-13T21:20:00+00:00",
+    "duration": 11843.131288889543
+  },
+  "reviewed": [],
+  "breaks": [],
+  "intermissions": [
+    {
+      "start": 4921.0,
+      "end": 5734.0,
+      "author": "claude"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 75,
+    "channel": "2.1",
+    "network": "KTVU-HD",
+    "title": "NFL Football - San Francisco 49ers at Los Angeles Chargers",
+    "start": "2026-12-18T00:59:00+00:00",
+    "duration": 11038.427411111594
+  },
+  "reviewed": [],
+  "breaks": [],
+  "intermissions": [
+    {
+      "start": 6360.0,
+      "end": 7186.0,
+      "author": "claude"
+    }
+  ]
+}

@@ -19,7 +19,9 @@
     {
       "start": 3056.8281258140305,
       "end": 3426.530036012944,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     }
-  ]
+  ],
+  "intermissions": []
 }

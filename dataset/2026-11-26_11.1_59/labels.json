@@ -19,81 +19,103 @@
     {
       "start": 0.0,
       "end": 58.26,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 58.26,
       "end": 65.49007083067454,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 83.70404435589835,
       "end": 103.904,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
-      "start": 1176.5081981039625,
+      "start": 1174.4,
       "end": 1180.4125666666666,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 1180.4125666666666,
       "end": 1391.14,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 1391.14,
       "end": 1395.9467084277794,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1947.779,
       "end": 1952.5,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1952.5,
-      "end": 2194.78,
-      "kind": "ad"
+      "end": 2195.026,
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 2195.026,
       "end": 2199.5330395385827,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2574.472,
       "end": 2579.36,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2579.36,
       "end": 3121.55,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3121.55,
       "end": 3127.2393326374086,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3453.2429759981537,
       "end": 3459.26,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3459.26,
       "end": 3587.2507186705416,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
-      "start": 3594.2889377578945,
+      "start": 3593.2,
       "end": 3640.8038333333334,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 3640.8038333333334,
+      "end": 3647.6,
+      "kind": "bumper",
+      "author": "claude"
     }
   ],
   "labelled_kinds": [
     "bumper",
     "credits"
-  ]
+  ],
+  "intermissions": []
 }

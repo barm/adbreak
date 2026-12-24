@@ -19,61 +19,103 @@
     {
       "start": 0.0,
       "end": 64.26,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 64.26,
+      "end": 69.5,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 326.8134651630446,
       "end": 330.61361111111114,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 330.61361111111114,
       "end": 337.56018457438546,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 457.42,
+      "end": 465.15,
+      "kind": "ad_read",
+      "author": "claude"
     },
     {
       "start": 1459.5362166754094,
       "end": 1551.5344167663384,
-      "kind": "double_box"
+      "kind": "double_box",
+      "author": "human"
+    },
+    {
+      "start": 1573.15,
+      "end": 1581.0,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 1581.0,
       "end": 1890.36,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
-      "start": 1991.5029686044413,
-      "end": 1996.0,
-      "kind": "ad_read"
+      "start": 1890.36,
+      "end": 1892.8,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
-      "start": 1996.0,
+      "start": 1989.4,
+      "end": 1995.03,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 1995.03,
       "end": 2131.17,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 2131.17,
       "end": 2133.299014055777,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 2133.299014055777,
+      "end": 2160.6,
+      "kind": "ad_read",
+      "author": "claude"
     },
     {
       "start": 2600.71,
       "end": 2847.36,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2847.36,
       "end": 2849.5080289117,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3049.8184953416685,
       "end": 3054.584855555553,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     }
   ],
   "labelled_kinds": [
-    "credits",
-    "bumper"
-  ]
+    "bumper",
+    "credits"
+  ],
+  "intermissions": []
 }

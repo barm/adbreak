@@ -19,162 +19,236 @@
     {
       "start": 407.0,
       "end": 586.8591882641928,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 989.1449681649236,
       "end": 1169.4030871758341,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 1189.95,
+      "end": 1214.4,
+      "kind": "credits",
+      "author": "claude"
     },
     {
       "start": 1644.7906407134662,
       "end": 1649.3766583597896,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1649.3766583597896,
       "end": 1898.5629692168955,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 1898.5629692168955,
       "end": 1901.3276772421234,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2051.6199100242443,
       "end": 2055.4793359603354,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2055.4793359603354,
       "end": 2239.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2239.0,
       "end": 2241.795350457065,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 2270.6,
+      "end": 2298.86,
+      "kind": "double_box",
+      "author": "claude"
     },
     {
       "start": 2594.0054292946916,
       "end": 2599.525660389614,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2599.525660389614,
       "end": 2834.0114435188293,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2834.0114435188293,
       "end": 2836.81414980962,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 2981.5,
+      "end": 3014.4,
+      "kind": "credits",
+      "author": "claude"
     },
     {
       "start": 3431.5232437562186,
       "end": 3436.324914940933,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3436.324914940933,
       "end": 3685.9780978420713,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3685.9780978420713,
       "end": 3688.546201859021,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3900.8569526507026,
       "end": 4073.9182802085356,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4073.9182802085356,
       "end": 4075.0497930362576,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 4103.9,
+      "end": 4132.55,
+      "kind": "double_box",
+      "author": "claude"
     },
     {
       "start": 4392.545225278024,
       "end": 4396.16637299949,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4396.16637299949,
       "end": 4633.287660093059,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4633.287660093059,
       "end": 4636.140968947169,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 4787.5,
+      "end": 4814.4,
+      "kind": "credits",
+      "author": "claude"
     },
     {
       "start": 5433.310252298845,
       "end": 5440.025503,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 5440.025503,
       "end": 5693.2804876143655,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 5693.2804876143655,
       "end": 5698.380661590437,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6037.66081437676,
       "end": 6040.0708153845435,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6040.0708153845435,
       "end": 6303.364953630481,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6303.364953630481,
       "end": 6309.12078470712,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6395.201098239988,
       "end": 6396.8327066,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6396.8327066,
       "end": 6548.164691314361,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6548.164691314361,
       "end": 6553.324644698115,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 6584.1,
+      "end": 6614.4,
+      "kind": "credits",
+      "author": "claude"
     },
     {
       "start": 7196.145387982905,
       "end": 7203.493884533585,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 7203.493884533585,
       "end": 7456.190294929818,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 7769.0,
       "end": 8036.1,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 8165.2,
       "end": 8286.3,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 8402.3,
+      "end": 8411.3,
+      "kind": "credits",
+      "author": "claude"
     }
   ],
   "excluded": [
@@ -183,8 +257,10 @@
       "end": 8981.822833333343
     }
   ],
-  "notes": "Labelled by Claude from frames, 2026-11-24: candidates from Comskip and the fusion draft, edges checked in frames at 2 s and snapped to black-and-silent moments within 3 s; some ends are good to a few seconds only. 25 Words or Less's sponsored scan-and-win (Mama Mancini's) and show bumpers count as programme; other shows' promos count as ad. Some reception glitches near the end. Not yet checked by a person.\nReviewed to 2:05:00 only: the tuner's reception goes bad after that.",
+  "notes": "Labelled by Claude from frames, 2026-11-24: candidates from Comskip and the fusion draft, edges checked in frames at 2 s and snapped to black-and-silent moments within 3 s; some ends are good to a few seconds only. 25 Words or Less's sponsored scan-and-win (Mama Mancini's) and show bumpers count as programme; other shows' promos count as ad. Some reception glitches near the end. Reviewed by a person on the labelling page on 2026-11-25; the labels that review left unchanged are marked as Claude's until confirmed.\nReviewed to 2:05:00 only: the tuner's reception goes bad after that.",
   "labelled_kinds": [
-    "bumper"
-  ]
+    "bumper",
+    "credits"
+  ],
+  "intermissions": []
 }

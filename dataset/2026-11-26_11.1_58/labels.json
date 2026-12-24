@@ -19,162 +19,194 @@
     {
       "start": 17.467663034247956,
       "end": 72.00525555555555,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 757.503480220984,
       "end": 762.4554884553729,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 762.4554884553729,
       "end": 772.6036910866505,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 772.6036910866505,
       "end": 982.7651190920628,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 982.7651190920628,
       "end": 987.4890168062208,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1574.163406593995,
       "end": 1581.4110285643733,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1581.4110285643733,
       "end": 1804.806373162033,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 1804.806373162033,
       "end": 1810.430692236175,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2589.6,
       "end": 2810.61,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3176.17,
       "end": 3182.2604818,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3182.2604818,
       "end": 3392.638877408727,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3392.638877408727,
       "end": 3397.4552635,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3743.51,
       "end": 3749.3815425,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3749.3815425,
       "end": 3964.53,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4288.65,
       "end": 4294.341829449298,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4294.341829449298,
       "end": 4510.852129648889,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4510.852129648889,
       "end": 4516.480941352201,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4678.337118851701,
       "end": 4684.3359749438705,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4684.3359749438705,
       "end": 4894.620548,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4894.620548,
       "end": 4899.520885547569,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5312.005330846892,
       "end": 5318.188232445096,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5318.188232445096,
       "end": 5532.56166086706,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 5532.56166086706,
       "end": 5537.441151476404,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5968.21,
       "end": 5974.001395790606,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5974.001395790606,
       "end": 6184.092841580325,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6184.092841580325,
       "end": 6189.495863709734,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6726.896950376347,
       "end": 6732.205277914355,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6732.205277914355,
       "end": 6742.4883835,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 6742.4883835,
       "end": 6953.147704448888,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6953.147704448888,
       "end": 6956.392871621959,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 7210.65,
       "end": 7238.4882316,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 7238.4882316,
       "end": 7285.062993695435,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     }
   ],
   "excluded": [
@@ -186,5 +218,6 @@
   "labelled_kinds": [
     "credits",
     "bumper"
-  ]
+  ],
+  "intermissions": []
 }

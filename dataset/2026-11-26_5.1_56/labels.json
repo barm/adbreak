@@ -19,32 +19,39 @@
     {
       "start": 0.0,
       "end": 126.16,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 515.5070946656066,
       "end": 787.4309894408761,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 1564.2213782790043,
       "end": 1846.3987672965595,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2317.329476505874,
       "end": 2499.664476474018,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2933.787501826763,
       "end": 3196.001111111111,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3760.21,
       "end": 3917.11,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     }
-  ]
+  ],
+  "intermissions": []
 }

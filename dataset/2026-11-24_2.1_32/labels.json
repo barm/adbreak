@@ -19,337 +19,404 @@
     {
       "start": 284.2899721447239,
       "end": 292.3630362273284,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 455.2,
       "end": 526.9782020908439,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 983.3,
       "end": 1125.3094806326205,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 1292.2524759582311,
       "end": 1301.3,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 1301.3,
       "end": 1401.3,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 2017.4164748,
       "end": 2025.4,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2025.4,
       "end": 2115.9530489729245,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2115.9530489729245,
       "end": 2127.536492202407,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2127.536492202407,
       "end": 2278.2965056493404,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2278.2965056493404,
       "end": 2283.4396464656197,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2623.10447650676,
       "end": 2625.8854111281603,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2625.9,
       "end": 2806.9,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 2806.9,
       "end": 2812.4240548228126,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2812.4240548228126,
       "end": 2885.512552039558,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 2885.512552039558,
       "end": 2890.3468069967803,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2963.7137563745937,
       "end": 2966.1,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 2966.1,
       "end": 3131.8951869066154,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3131.8951869066154,
       "end": 3134.4579929,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3172.6895971259873,
       "end": 3201.0259462,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 3822.9646842500038,
       "end": 3837.39749036917,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3837.39749036917,
       "end": 3845.8587938611945,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 3845.8587938611945,
       "end": 3981.0,
-      "kind": "paid_programming"
+      "kind": "paid_programming",
+      "author": "human"
     },
     {
       "start": 3981.0,
       "end": 3984.1495956034532,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4119.333767583905,
       "end": 4121.517330756954,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4121.517330756954,
       "end": 4331.7480322595175,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 4331.7480322595175,
       "end": 4334.079530464422,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4561.7589771376415,
       "end": 4564.332694983026,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 4564.332694983026,
       "end": 4834.7,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 4834.7,
       "end": 4837.995161500028,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5659.572365782563,
       "end": 5660.5,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 5660.5,
       "end": 5666.536905924569,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 5666.536905924569,
       "end": 5917.854604156134,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 5917.854604156134,
       "end": 5919.699654782009,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6102.4258455349045,
       "end": 6104.1,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6104.1,
       "end": 6331.5,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6331.5,
       "end": 6377.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 6377.0,
       "end": 6379.191369171378,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6513.3778625413315,
       "end": 6633.52415665931,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6633.52415665931,
       "end": 6635.551039200645,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 6764.049478080743,
       "end": 6797.200398160928,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 6797.200398160928,
       "end": 6801.574661578009,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 6899.72526140213,
       "end": 6916.2380796123525,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 7207.677687149635,
       "end": 7215.987419985012,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 7215.987419985012,
       "end": 7366.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 7366.0,
       "end": 7370.930639713622,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 7639.33625154839,
       "end": 7647.951226093293,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 7647.951226093293,
       "end": 7813.288394074948,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 7813.288394074948,
       "end": 7823.000262289642,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 8091.771103290604,
       "end": 8101.158443068118,
-      "kind": "ad_read"
+      "kind": "ad_read",
+      "author": "human"
     },
     {
       "start": 8101.158443068118,
       "end": 8221.2,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 8221.2,
       "end": 8225.297525217231,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 8495.288607716073,
       "end": 8511.3,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 8511.3,
       "end": 8601.3,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 9011.694188058445,
       "end": 9017.839322159589,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 9017.839322159589,
       "end": 9201.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 9201.0,
       "end": 9205.009952580365,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 9474.015976974271,
       "end": 9477.319126730692,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 9477.319126730692,
       "end": 9717.3,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 9717.3,
       "end": 9721.38164620673,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 10012.41451710917,
       "end": 10016.563656294244,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 10016.563656294244,
       "end": 10256.511279902661,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 10256.511279902661,
       "end": 10260.63920658336,
-      "kind": "bumper"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 10376.735584549966,
       "end": 10401.5,
-      "kind": "credits"
+      "kind": "credits",
+      "author": "human"
     },
     {
       "start": 10401.5,
       "end": 12131.4,
-      "kind": "paid_programming"
+      "kind": "paid_programming",
+      "author": "claude"
     },
     {
       "start": 12131.4,
       "end": 12201.5,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 12201.5,
       "end": 12596.7,
-      "kind": "paid_programming"
+      "kind": "paid_programming",
+      "author": "claude"
     }
   ],
-  "notes": "Labelled by Claude from frames (contact sheets every 10 s, then 1 s around each edge), 2026-11-24. Edges to about half a second. Show bumpers, title cards and 'coming up' teases count as programme, so a few breaks are split around 5-11 s bumpers. Not yet checked by a person.",
+  "notes": "Labelled by Claude from frames (contact sheets every 10 s, then 1 s around each edge), 2026-11-24. Edges to about half a second. Show bumpers, title cards and 'coming up' teases count as programme, so a few breaks are split around 5-11 s bumpers. Reviewed by a person on the labelling page on 2026-11-25; the labels that review left unchanged are marked as Claude's until confirmed.",
   "labelled_kinds": [
     "bumper",
     "credits"
-  ]
+  ],
+  "intermissions": []
 }

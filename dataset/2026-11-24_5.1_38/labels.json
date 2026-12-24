@@ -17,74 +17,286 @@
   ],
   "breaks": [
     {
-      "start": 2053.0,
+      "start": 2029.23,
+      "end": 2033.67,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 2033.67,
       "end": 2245.8,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
-      "start": 2338.0,
+      "start": 2245.8,
+      "end": 2255.0,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 2323.8,
+      "end": 2344.57,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 2344.57,
       "end": 2449.7,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
     },
     {
-      "start": 2847.0,
+      "start": 2845.67,
+      "end": 2995.63,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 2995.63,
+      "end": 3000.73,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3000.73,
       "end": 3030.9,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3030.9,
+      "end": 3040.17,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 3224.7,
       "end": 3375.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3375.0,
+      "end": 3384.5,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3765.07,
+      "end": 3770.6,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 3770.6,
-      "end": 3985.9,
-      "kind": "ad"
+      "end": 3800.7,
+      "kind": "ad",
+      "author": "claude"
     },
     {
-      "start": 4187.0,
-      "end": 4250.0,
-      "kind": "ad"
+      "start": 3800.7,
+      "end": 3805.73,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3805.73,
+      "end": 3995.9,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3995.9,
+      "end": 4005.2,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 4156.5,
+      "end": 4188.67,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 4188.67,
+      "end": 4248.73,
+      "kind": "ad",
+      "author": "claude"
     },
     {
       "start": 4851.9,
+      "end": 4942.17,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 4942.17,
+      "end": 4947.3,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 4947.3,
       "end": 4977.4,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 4977.4,
+      "end": 4983.4,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 5267.1,
       "end": 5447.0,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 5447.0,
+      "end": 5453.33,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 5582.4,
+      "end": 5587.1,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 5587.1,
-      "end": 5834.0,
-      "kind": "ad"
+      "end": 5617.43,
+      "kind": "ad",
+      "author": "claude"
     },
     {
-      "start": 6003.0,
+      "start": 5617.43,
+      "end": 5623.73,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 5623.73,
+      "end": 5834.0,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 5834.0,
+      "end": 5842.9,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 5948.17,
+      "end": 6008.33,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 6008.33,
       "end": 6048.2,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 6048.2,
+      "end": 6050.65,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 6490.4,
+      "end": 6550.67,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 6550.67,
+      "end": 6555.7,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 6555.7,
       "end": 6585.9,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 6585.9,
+      "end": 6587.5,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 6788.1,
       "end": 7058.4,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 7058.4,
+      "end": 7059.5,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 7461.8,
+      "end": 7468.2,
+      "kind": "bumper",
+      "author": "claude"
     },
     {
       "start": 7468.2,
-      "end": 7654.0,
-      "kind": "ad"
+      "end": 7498.27,
+      "kind": "ad",
+      "author": "claude"
     },
     {
-      "start": 8506.0,
+      "start": 7498.27,
+      "end": 7503.2,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 7503.2,
+      "end": 7653.3,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 7653.3,
+      "end": 7654.95,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 7744.75,
+      "end": 7780.5,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 8500.9,
+      "end": 8506.6,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 8506.6,
       "end": 8632.6,
-      "kind": "ad"
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 8632.6,
+      "end": 8635.85,
+      "kind": "bumper",
+      "author": "claude"
     }
   ],
   "excluded": [
@@ -93,5 +305,10 @@
       "end": 2520.0
     }
   ],
-  "notes": "Labelled by Claude from frames, 2026-11-24. Poor reception: the first 30 min are badly corrupted and excluded (reviewed from 30:00). Candidates from Comskip and the fusion draft, edges checked at 2 s and snapped to black-and-silent moments within 3 s; the 1:10 break's end is approximate. Show plugs, 'coming up' teases and credits count as programme; KPIX/CBS promos count as ad. Not yet checked by a person.\nReviewed from 0:42:00 only: the tuner's reception is bad before that."
+  "notes": "Labelled by Claude from frames, 2026-11-24. Poor reception: the first 30 min are badly corrupted and excluded (reviewed from 30:00). Candidates from Comskip and the fusion draft, edges checked at 2 s and snapped to black-and-silent moments within 3 s; the 1:10 break's end is approximate. Show plugs, 'coming up' teases and credits count as programme; KPIX/CBS promos count as ad. Not yet checked by a person.\nReviewed from 0:42:00 only: the tuner's reception is bad before that.",
+  "labelled_kinds": [
+    "bumper",
+    "credits"
+  ],
+  "intermissions": []
 }

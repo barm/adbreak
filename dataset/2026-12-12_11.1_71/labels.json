@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 71,
+    "channel": "11.1",
+    "network": "KNTV HD",
+    "title": "Premier League Soccer - Manchester City vs. Chelsea",
+    "start": "2026-12-12T17:29:00+00:00",
+    "duration": 7437.163066666576
+  },
+  "reviewed": [
+    {
+      "start": 0.0,
+      "end": 7437.163066666576
+    }
+  ],
+  "breaks": [
+    {
+      "start": 31.0,
+      "end": 68.3,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 3225.99,
+      "end": 3229.19,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3229.19,
+      "end": 3430.2,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3430.2,
+      "end": 3436.3,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3436.3,
+      "end": 3445.61,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3453.97,
+      "end": 3457.32,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3594.52,
+      "end": 3596.99,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3596.99,
+      "end": 3667.9,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3667.9,
+      "end": 3674.0,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3674.0,
+      "end": 3676.3,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 3704.2,
+      "end": 3722.45,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3722.45,
+      "end": 3857.02,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 3857.02,
+      "end": 3871.9,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3871.9,
+      "end": 3889.99,
+      "kind": "ad_read",
+      "author": "claude"
+    },
+    {
+      "start": 3889.99,
+      "end": 4090.99,
+      "kind": "ad",
+      "author": "claude"
+    }
+  ],
+  "labelled_kinds": [
+    "bumper",
+    "credits"
+  ],
+  "intermissions": [
+    {
+      "start": 3202.0,
+      "end": 4136.0,
+      "author": "claude"
+    }
+  ]
+}
