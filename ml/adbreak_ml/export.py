@@ -2,7 +2,7 @@
 
 The exported model takes the inputs adbreak-model's `Row` has (picture embedding, caption timing, black and silence;
 no caption text, which needs a tokenizer in Rust and is worth under a point of F1) and computes the table exactly
-as `adbreak_model::Model::table` does. Training is as in `fusion.py`: the trees learn from out-of-fold frame
+as `adbreak_model::Model::table` does. The trees learn from out-of-fold frame
 probabilities, and from each captioned recording a second time with its captions removed.
 """
 
@@ -17,13 +17,19 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 
 from .data import BREAK, IGNORE, MINOR_KINDS, PROGRAMME, Recording, kind_labels, play_labels
-from .embed import NAME as EMBED, MODEL as IMAGE_MODEL
 from .data import second_labels
-
-from .fusion import WINDOWS, window_mean
 
 RUST = "rust-v1"
 FULL = "full-v1"
+# The image model whose embeddings `adbreak features` computes (its Core ML copy sits beside model.json).
+EMBED, IMAGE_MODEL = "mobileclip2-s0", "MobileCLIP2-S0"
+# The windows (± seconds) the table averages over.
+WINDOWS = [2, 7, 15, 30, 60, 150]
+
+
+def window_mean(x: np.ndarray, half: int) -> np.ndarray:
+    """Mean over ±half seconds, clipped at the ends (adbreak_model::window_mean)."""
+    return R.window_mean(np.ascontiguousarray(x, np.float64), half)
 
 
 def embeddings(raw: np.ndarray, dim: int) -> np.ndarray:
@@ -408,8 +414,7 @@ def evaluate(recs: list[Recording], only: set[str] | None = None) -> None:
     Also, for every labelled recording: "model-cv", from CV_FOLDS-fold cross-validation by recording (the headline
     score: it covers every labelled recording, so every network and genre), and "model-new-network", from a model
     trained only on the other networks' recordings."""
-    from .baseline import save_source
-    from .data import labels_fingerprint
+    from .data import labels_fingerprint, save_source
 
     data = [Data(r) for r in recs if r.features(RUST).with_suffix(".json").exists()]
     labelled = [d for d in data if (d.y != IGNORE).any()]
@@ -431,7 +436,7 @@ def evaluate(recs: list[Recording], only: set[str] | None = None) -> None:
         minor = {k: to_breaks(p, edges, KIND_POST[k]) for k, p in probs.items()}
         found = combine(to_breaks(prob, edges, black=d.av[:, 0]), minor, probs)
         breaks = [{"start": a, "end": b, "kind": k} for a, b, k in found]
-        save_source(d.rec, source, f"adbreak-model inputs (rust-v1), {how}", breaks)
+        save_source(d.rec.id, {"name": source, "detail": f"adbreak-model inputs (rust-v1), {how}", "breaks": breaks, "trained_on": fp})
         if source != "model":
             print(f"  {d.rec.id} ({source}): {sum(1 for *_, k in found if k == 'ad')} ad")
             return

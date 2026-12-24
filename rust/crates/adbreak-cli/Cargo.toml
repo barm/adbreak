@@ -2,7 +2,7 @@
 name = "adbreak-cli"
 version = "0.1.0"
 edition = "2024"
-description = "The adbreak command: import recordings into a labelled dataset, suggest breaks (Comskip, captions, the detector), label them in a browser, and score detectors against the labels. macOS (hardware decoding through barm/avkit)."
+description = "The adbreak command: import recordings into a labelled dataset, suggest breaks (captions, the detector), label them in a browser, and score detectors against the labels. macOS (hardware decoding through barm/avkit)."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/barm/adbreak"
 

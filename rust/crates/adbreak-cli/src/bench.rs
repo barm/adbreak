@@ -1,6 +1,6 @@
-//! `adbreak bench`: how fast the break scan runs on a recording against Comskip, on the same file. Three timed
-//! passes: decoding alone (the pictures the scan takes, nothing done with them), the whole scan (decoding, the
-//! image model, black and silence: what a recorder runs), and Comskip. Each as a multiple of real time.
+//! `adbreak bench`: how fast the break scan runs on a recording. Two timed passes: decoding alone (the pictures the
+//! scan takes, nothing done with them), and the whole scan (decoding, the image model, black and silence: what a
+//! recorder runs). Each as a multiple of real time.
 
 use adbreak_features::{CoreMlEmbedder, Extractor};
 use anyhow::{Context, Result};
@@ -46,7 +46,7 @@ fn decode(media: &Path, sink: &mut impl fmp4_scan::Sink) -> Result<()> {
     Ok(())
 }
 
-pub fn run(media: &Path, model_dir: &Path, comskip: Option<&Path>) -> Result<()> {
+pub fn run(media: &Path, model_dir: &Path) -> Result<()> {
     let t = Instant::now();
     let mut null = Null(0.0);
     decode(media, &mut null).with_context(|| format!("decoding {}", media.display()))?;
@@ -69,20 +69,5 @@ pub fn run(media: &Path, model_dir: &Path, comskip: Option<&Path>) -> Result<()>
     let scan_secs = t.elapsed().as_secs_f64();
     line("the scan (decode, image model, b/s)", scan_secs);
     println!("  (the image model loaded in {load_secs:.1} s, once; {} edges found)", inputs.edges.len());
-
-    let Some(comskip) = comskip else {
-        println!("  no Comskip (--comskip or ADBREAK_COMSKIP): no comparison");
-        return Ok(());
-    };
-    let work = std::env::temp_dir().join(format!("adbreak-bench-{}", std::process::id()));
-    std::fs::create_dir_all(&work)?;
-    let t = Instant::now();
-    let found = crate::tools::comskip(comskip, media, &work);
-    let comskip_secs = t.elapsed().as_secs_f64();
-    let _ = std::fs::remove_dir_all(&work);
-    let (breaks, _) = found?;
-    line("Comskip", comskip_secs);
-    println!("  ({} breaks)", breaks.len());
-    println!("  the scan is {:.1}× as fast as Comskip (target: 10×)", comskip_secs / scan_secs);
     Ok(())
 }

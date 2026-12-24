@@ -32,7 +32,7 @@ export function createEngine(env) {
   function renderList() { env.render(); }
   const KIND_RGB = { double_box: [76, 177, 245], ad_read: [245, 165, 36], bumper: [214, 64, 159], credits: [151, 131, 101] };
   const KIND_COLOR = { ad: "var(--ad)", double_box: "var(--double)", ad_read: "var(--adread)", bumper: "var(--bumper)", credits: "var(--credits)", paid_programming: "var(--paid)" };
-  const SOURCE_COLOR = { comskip: "#3e63dd", captions: "#12a594", "logo-detector": "#ad7f58", recorder: "#8b8d98" };
+  const SOURCE_COLOR = { captions: "#12a594", "logo-detector": "#ad7f58", recorder: "#8b8d98" };
   // The visible stretch of the timeline: from vs, vspan seconds long (continuous zoom; see zoomAt).
   const MIN_SPAN = 5;
   let vs = 0, vspan = 1;
@@ -71,12 +71,10 @@ export function createEngine(env) {
     silence: "Input: how much of each second the sound was silent.",
     edges: "Input: moments both black and silent, which networks put between ads and around breaks. Break edges snap to these.",
     cuts: "Shot cuts: where one frame is unlike the one before, every frame checked (adbreak cuts). A cross-fade isn't one. Snapping (N) goes to them, and ↑ ↓ jump between them.",
-    comskip: "For comparison, not an input: Comskip, the established open-source detector. Rarely marks programme as a break, but often ends breaks early and misses some.",
-    "frames-zeroshot": "For comparison, not an input: pictures matched against text such as \"a TV commercial\", with no training. A baseline.",
     "logo-detector": "For comparison, not an input: the first, non-ML detector (black-and-silent edges plus the network's corner logo).",
   };
   // The comparison sources shown (the others in suggestions.json are superseded or duplicates).
-  const COMPARE = ["comskip", "frames-zeroshot", "logo-detector"];
+  const COMPARE = ["logo-detector"];
   // The timeline's rows, top to bottom, each with its y and height: labels, the output, its inputs, comparisons.
   function rows() {
     const r = [{ name: "labels", type: "spans", spans: S.labels.breaks, label: true, h: ROW }];
@@ -450,7 +448,7 @@ export function createEngine(env) {
   }
 
   // A learned source trained against other labels than the dataset's current ones (labels edited or recordings added
-  // since): its results are out of date until `uv run adbreak-ml refresh`.
+  // since): its results are out of date until `uv run adbreak-ml evaluate`.
   function isStale(name) {
     const src = S.sources.find((s) => s.name === name);
     return !!(src && src.trained_on && S.fingerprint && src.trained_on !== S.fingerprint);
@@ -672,7 +670,7 @@ export function createEngine(env) {
       }
       case "a": case "A":
         if (sel && sel.source) {
-          // The suggestion's own kind (the model's double boxes, ad reads, credits…); one without a kind, as Comskip's,
+          // The suggestion's own kind (the model's double boxes, ad reads, credits…); one without a kind, as the logo detector's,
           // is a commercial break.
           const s = S.sources.find((x) => x.name === sel.source).breaks[sel.i];
           const kind = KINDS.includes(s.kind) ? s.kind : "ad";
@@ -798,7 +796,7 @@ export function createEngine(env) {
     const src = S.sources.find((s) => s.name === key), sc = S.scores && S.scores[key];
     const out = { title: name, text: ROW_INFO[name] || "A source of suggested breaks.", details: [], warning: null, score: null };
     if (name === "labels") out.details.push(`${S.labels.breaks.length} breaks${S.labels.notes ? " · " + S.labels.notes : ""}`);
-    if (src && isStale(key)) out.warning = "Stale: trained before the labels last changed. Run uv run adbreak-ml refresh in ml/ to retrain.";
+    if (src && isStale(key)) out.warning = "Stale: trained before the labels last changed. Run uv run adbreak-ml evaluate in ml/ to retrain.";
     else if (src && !src.trained_on && key === "model") out.warning = "Trained before training was tracked: treat as stale.";
     if (src) {
       out.details.push(`${src.breaks.length} breaks${src.detail ? " · " + src.detail : ""}`);
