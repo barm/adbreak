@@ -207,6 +207,12 @@
       "end": 7285.062993695435,
       "kind": "ad",
       "author": "human"
+    },
+    {
+      "start": 7285.062993695435,
+      "end": 7291.9,
+      "kind": "bumper",
+      "author": "claude"
     }
   ],
   "excluded": [

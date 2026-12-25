@@ -233,9 +233,33 @@
       "author": "human"
     },
     {
+      "start": 7456.190294929818,
+      "end": 7460.5,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 7763.9,
+      "end": 7769.0,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
       "start": 7769.0,
       "end": 8036.1,
       "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 8036.1,
+      "end": 8040.3,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 8162.0,
+      "end": 8165.2,
+      "kind": "bumper",
       "author": "claude"
     },
     {
