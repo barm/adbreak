@@ -28,6 +28,9 @@ FOLDS = 5
 # Labels this close touch. Commercials this close, with nothing unlabelled between them, are one break; shorter breaks
 # aren't used.
 GAP, JOIN, SHORTEST = 2.0, 15.0, 20.0
+# A game's last play before a break counts this many times: it is one shot among a dozen, often a kick (as wide and steady
+# as a look at the stadium), and the one a viewer mustn't miss. Cross-validated: 5 s of play skipped in 89 breaks, not 43.
+LAST_PLAY = 8.0
 
 
 def usable(d: E.Data) -> bool:
@@ -73,6 +76,7 @@ class Example:
     found: bool  # as a model found the break, rather than as labelled
     side: object  # adbreak_rs.Side
     truth: float  # where the show is back, or stopped
+    played: bool = False  # stopped with a game's last play before the break (a lead-in is labelled)
 
     def __post_init__(self):
         self.after, self.edge, self.spans = self.side.after, self.side.edge, self.side.spans
@@ -82,6 +86,8 @@ class Example:
         self.truth = min(self.truth * way, last * way) * way
         self.filler = np.array([((a + z) / 2 - self.truth) * way < 0 for a, z in self.spans])
         self.weight = np.sqrt(np.clip([z - a for a, z in self.spans], 0.5, 10))
+        if self.played and not self.filler.all():
+            self.weight[np.argmin(self.filler)] *= LAST_PLAY
         self.pictures = self.side.embeddings()
 
 
@@ -126,10 +132,9 @@ def examples(d: E.Data, scores: list[np.ndarray]) -> list[Example]:
     for breaks, as_found in ((true, False), (found, True)):
         for s in sides(d.x, d.cap, d.av, edges, scores, breaks):
             if any(r["start"] <= s.edge <= r["end"] for r in spans) and not any(x["start"] <= s.edge <= x["end"] for x in d.rec.labels.get("excluded", [])):
+                played = s.edge if s.after else lead_in(d.rec.labels.get("lead_ins") or [], s.edge)
                 truth = reach(labels, s.edge, s.after)
-                if not s.after:
-                    truth = min(truth, lead_in(d.rec.labels.get("lead_ins") or [], s.edge))
-                out.append(Example(d.rec.id, as_found, s, truth))
+                out.append(Example(d.rec.id, as_found, s, truth if s.after else min(truth, played), played < s.edge))
     return out
 
 
