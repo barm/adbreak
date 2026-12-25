@@ -132,10 +132,10 @@ impl Break {
     }
 }
 
-/// A labelled intermission: halftime, or the break between periods, from the end of the last play to the shot in
-/// which play restarts. It has commercial breaks and other kinds inside it, so it is a layer of its own.
+/// A labelled stretch of a layer of its own, over the other labels: an intermission ([`Labels::intermissions`]) or a
+/// lead-in ([`Labels::lead_ins`]).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Intermission {
+pub struct Stretch {
     pub start: f64,
     pub end: f64,
     #[serde(default, skip_serializing_if = "Author::is_unknown")]
@@ -210,10 +210,15 @@ pub struct Labels {
     /// recordings that list it, since an older recording's unlabelled bumpers aren't programme.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub labelled_kinds: Vec<Kind>,
-    /// The game's intermissions. Absent until someone has looked; empty for a show that is not a game (training then
+    /// The game's intermissions: halftime, or the break between periods, from the end of the last play to the shot in
+    /// which play restarts. Absent until someone has looked; empty for a show that is not a game (training then
     /// learns that none of it is live play, so a game without an intermission is left absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub intermissions: Option<Vec<Intermission>>,
+    pub intermissions: Option<Vec<Stretch>>,
+    /// The game's lead-ins to commercials: from the moment the last play before a break is over to the break's start.
+    /// Absent until someone has looked at every break.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lead_ins: Option<Vec<Stretch>>,
 }
 
 impl Labels {
@@ -227,6 +232,7 @@ impl Labels {
             notes: String::new(),
             labelled_kinds: vec![],
             intermissions: None,
+            lead_ins: None,
         }
     }
 
@@ -263,15 +269,16 @@ impl Labels {
                 return Err(format!("breaks at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
             }
         }
-        if let Some(v) = &mut self.intermissions {
+        for (name, layer) in [("intermission", &mut self.intermissions), ("lead-in", &mut self.lead_ins)] {
+            let Some(v) = layer else { continue };
             v.sort_by(|a, b| a.start.total_cmp(&b.start));
             for x in v.iter() {
                 if !x.start.is_finite() || !x.end.is_finite() || x.end <= x.start || x.start < 0.0 || (d > 0.0 && x.end > d + 1.0) {
-                    return Err(format!("intermission {:.1}–{:.1} s is empty or outside the recording", x.start, x.end));
+                    return Err(format!("{name} {:.1}–{:.1} s is empty or outside the recording", x.start, x.end));
                 }
             }
             if let Some(w) = v.windows(2).find(|w| w[1].start < w[0].end) {
-                return Err(format!("intermissions at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
+                return Err(format!("{name}s at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
             }
         }
         self.reviewed = merge(&self.reviewed);
@@ -579,7 +586,7 @@ mod tests {
     }
 
     #[test]
-    fn intermissions_overlap_breaks_but_not_each_other() {
+    fn layers_overlap_breaks_but_not_themselves() {
         let rec = Recording {
             source: String::new(),
             job: 1,
@@ -592,7 +599,7 @@ mod tests {
         let mut l = Labels::new(rec);
         assert!(!serde_json::to_string(&l).unwrap().contains("intermissions"), "not looked for");
         l.breaks = vec![Break::new(110.0, 200.0, Kind::Ad)];
-        let at = |start, end| Intermission { start, end, author: Author::Claude };
+        let at = |start, end| Stretch { start, end, author: Author::Claude };
         l.intermissions = Some(vec![at(500.0, 600.0), at(100.0, 400.0)]);
         l.normalise().unwrap();
         assert_eq!(l.intermissions.as_ref().unwrap()[0].start, 100.0);
@@ -605,6 +612,15 @@ mod tests {
         l.intermissions = Some(vec![]);
         l.normalise().unwrap();
         assert!(serde_json::to_string(&l).unwrap().contains(r#""intermissions":[]"#), "a show without any is kept as such");
+        // A lead-in may lie over an intermission's start and a bumper, not over another lead-in.
+        assert!(!serde_json::to_string(&l).unwrap().contains("lead_ins"), "not looked for");
+        l.intermissions = Some(vec![at(100.0, 400.0)]);
+        l.lead_ins = Some(vec![at(480.0, 500.0), at(90.0, 110.0)]);
+        l.normalise().unwrap();
+        assert_eq!(l.lead_ins.as_ref().unwrap()[0].start, 90.0);
+        assert_eq!(serde_json::from_str::<Labels>(&serde_json::to_string(&l).unwrap()).unwrap(), l);
+        l.lead_ins = Some(vec![at(480.0, 500.0), at(490.0, 510.0)]);
+        assert!(l.normalise().unwrap_err().contains("lead-ins"));
     }
 
     #[test]

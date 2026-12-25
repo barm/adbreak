@@ -4,8 +4,9 @@ moment the show is back (or stopped). Only the two models are learned here: a pi
 the shots' columns and that score.
 
 The truth is what is labelled right after a break, or right before it, whatever its kind: from the break's edge on
-through every label that touches it. Learned only from recordings that label bumpers, from the breaks as labelled and
-as a model that hasn't seen the recording finds them: a recorder has the second, whose edges are often some seconds off.
+through every label that touches it, and before a break in a game back to where its last play was over (its lead-in).
+Learned only from recordings that label bumpers, from the breaks as labelled and as a model that hasn't seen the
+recording finds them: a recorder has the second, whose edges are often some seconds off.
 """
 
 from __future__ import annotations
@@ -44,6 +45,13 @@ def reach(labels: list[dict], edge: float, after: bool) -> float:
             if (near - x) * way <= GAP and (far - x) * way > 0.05:
                 x, moved = far, True
     return x
+
+
+def lead_in(spans: list[dict], edge: float) -> float:
+    """Where the last play before the break at `edge` was over, or `edge`. Found breaks are matched as well: some start
+    a few seconds off."""
+    near = [s["start"] for s in spans if abs(s["end"] - edge) <= JOIN and s["start"] < edge]
+    return min(near, default=edge)
 
 
 def labelled_breaks(labels: list[dict]) -> list[tuple[float, float]]:
@@ -118,7 +126,10 @@ def examples(d: E.Data, scores: list[np.ndarray]) -> list[Example]:
     for breaks, as_found in ((true, False), (found, True)):
         for s in sides(d.x, d.cap, d.av, edges, scores, breaks):
             if any(r["start"] <= s.edge <= r["end"] for r in spans) and not any(x["start"] <= s.edge <= x["end"] for x in d.rec.labels.get("excluded", [])):
-                out.append(Example(d.rec.id, as_found, s, reach(labels, s.edge, s.after)))
+                truth = reach(labels, s.edge, s.after)
+                if not s.after:
+                    truth = min(truth, lead_in(d.rec.labels.get("lead_ins") or [], s.edge))
+                out.append(Example(d.rec.id, as_found, s, truth))
     return out
 
 

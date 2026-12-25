@@ -23,6 +23,7 @@ export const HELP: [string, string][] = [
   ["drag", "on empty space in the labels row: a new label; along the time ruler: choose a stretch, as [ ] do; a label's edge: move it (paused while you drag)"],
   ["X", "exclude the chosen stretch: bad quality, never scored or trained on"],
   ["H", "the chosen stretch is the intermission (halftime, the break between periods), in place of any it overlaps"],
+  ["P", "a game's plays are over here: from here to the next break is its lead-in (replays, the crowd, the network's graphic)"],
   ["- =", "zoom the timeline out, in"],
   ["⌘Z ⌘⇧Z", "undo, redo"],
   ["\\", "hide or show this panel"],

@@ -6,6 +6,11 @@
 import Hls from "hls.js";
 
 export const KINDS = ["ad", "double_box", "ad_read", "bumper", "credits", "paid_programming"];
+/** The layers of their own over the labels: their field, their name, their tint and how to change one. */
+const LAYERS = [
+  { key: "intermissions", name: "intermission", rgb: "176,132,255", how: "Choose it, to move an end ([ and ], then H)" },
+  { key: "lead_ins", name: "lead-in", rgb: "96,190,160", how: "" },
+];
 export const KIND_NAME = { ad: "commercial break", double_box: "double box", ad_read: "ad read", bumper: "bumper", credits: "credits", paid_programming: "paid programming" };
 /** Kinds labelled only in newer recordings: a recording lists the ones it has labelled throughout (labelled_kinds). */
 export const OPTIONAL_KINDS = ["bumper", "credits"];
@@ -204,16 +209,16 @@ export function createEngine(env) {
       c.globalAlpha = 0.55; c.fillStyle = cssVar(KIND_COLOR.ad); c.fillRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.globalAlpha = 1;
       c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.strokeRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.setLineDash([]);
     }
-    // Intermissions: a tint over the whole timeline, under which their breaks and other labels still show.
-    for (const x of S.labels.intermissions || []) {
+    // Intermissions and lead-ins: a tint over the whole timeline, under which their breaks and other labels still show.
+    for (const { key, name, rgb } of LAYERS) for (const x of S.labels[key] || []) {
       const x0 = Math.max(NAME, g.x(x.start, vw)), x1 = Math.min(g.w - 6, g.x(x.end, vw));
       if (x1 <= x0) continue;
-      c.fillStyle = "rgba(176,132,255,0.14)"; c.fillRect(x0, TOP, x1 - x0, g.h - TOP);
+      c.fillStyle = `rgba(${rgb},0.14)`; c.fillRect(x0, TOP, x1 - x0, g.h - TOP);
       // Claude's, until a person confirms or changes it: dashed, as its other labels are.
-      c.strokeStyle = "rgba(176,132,255,0.9)"; c.setLineDash(x.author === "claude" ? [3, 3] : []);
+      c.strokeStyle = `rgba(${rgb},0.9)`; c.setLineDash(x.author === "claude" ? [3, 3] : []);
       c.beginPath(); c.moveTo(x0 + 0.5, TOP); c.lineTo(x0 + 0.5, g.h); c.moveTo(x1 - 0.5, TOP); c.lineTo(x1 - 0.5, g.h); c.stroke(); c.setLineDash([]);
       c.fillStyle = cssVar("var(--dim)"); c.font = "11px -apple-system, system-ui, sans-serif";
-      if (x1 - x0 > 90) c.fillText("intermission", x0 + 6, TOP + 10);
+      if (x1 - x0 > name.length * 7 + 12) c.fillText(name, x0 + 6, TOP + 10);
       c.font = "12px -apple-system, system-ui, sans-serif";
     }
     // Excluded parts: hatched grey over the whole timeline, so it's clear nothing there counts.
@@ -419,13 +424,14 @@ export function createEngine(env) {
     }
     const hereEx = ex.find((e) => e.start <= at && at < e.end);
     const items = [];
-    const mids = S.labels.intermissions || [], mid = mids.find((e) => e.start <= at && at < e.end);
-    if (mid) {
-      const span = `${fmt(mid.start)}–${fmt(mid.end)}`;
-      if (mid.author === "claude") items.push({ label: `Confirm this intermission (${span})`, onClick: () => { mid.author = "human"; changed(); } });
-      items.push({ label: `Choose it, to move an end ([ and ], then H)`, onClick: () => { range = { a: mid.start, b: mid.end }; rangeMark = null; draw(); } });
-      // The last one removed: nobody has looked, rather than "not a game".
-      items.push({ label: `Remove this intermission (${span})`, onClick: () => { const left = mids.filter((e) => e !== mid); S.labels.intermissions = left.length ? left : undefined; changed(); } });
+    for (const { key, name, how } of LAYERS) {
+      const all = S.labels[key] || [], x = all.find((e) => e.start <= at && at < e.end);
+      if (!x) continue;
+      const span = `${fmt(x.start)}–${fmt(x.end)}`;
+      if (x.author === "claude") items.push({ label: `Confirm this ${name} (${span})`, onClick: () => { x.author = "human"; changed(); } });
+      if (how) items.push({ label: how, onClick: () => { range = { a: x.start, b: x.end }; rangeMark = null; draw(); } });
+      // The last one removed: nobody has looked, rather than that there are none.
+      items.push({ label: `Remove this ${name} (${span})`, onClick: () => { const left = all.filter((e) => e !== x); S.labels[key] = left.length ? left : undefined; changed(); } });
     }
     if (hereEx) items.push({ label: `Remove this exclusion (${fmt(hereEx.start)}–${fmt(hereEx.end)})`, onClick: () => set(ex.filter((e) => e !== hereEx)) });
     items.push(
@@ -525,13 +531,13 @@ export function createEngine(env) {
   }
   // Undo: the labels (breaks and reviewed parts) after each change, to step back and forth through.
   let undoStack = [], redoStack = [];
-  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, labelled_kinds: S.labels.labelled_kinds || [] }); }
+  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, lead_ins: S.labels.lead_ins, labelled_kinds: S.labels.labelled_kinds || [] }); }
   function undo(redo) {
     const from = redo ? redoStack : undoStack, to = redo ? undoStack : redoStack;
     if (!from.length) return status(redo ? "nothing to redo" : "nothing to undo");
     to.push(snapshot());
     const s = JSON.parse(from.pop());
-    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.labelled_kinds = s.labelled_kinds;
+    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.lead_ins = s.lead_ins; S.labels.labelled_kinds = s.labelled_kinds;
     sel = null; pending = null; closeMenu();
     last = snapshot();
     renderList(); draw();
@@ -614,6 +620,13 @@ export function createEngine(env) {
     S.labels.intermissions = [...(S.labels.intermissions || []).filter((x) => x.end <= a || x.start >= b), { start: a, end: b, author: "human" }].sort((p, q) => p.start - q.start);
     status(`${fmt(a)}–${fmt(b)}: intermission`);
     range = null; rangeMark = null; changed();
+  }
+  // The plays are over at `t`: the lead-in to the next break starts there, in place of any it overlaps.
+  function markLeadIn(t) {
+    const next = S.labels.breaks.find((x) => x.end > t && ["ad", "double_box"].includes(x.kind || "ad"));
+    if (!next || next.start <= t + 0.5) return status(next ? "a break is on: go to where the last play before it is over" : "no break after this", true);
+    S.labels.lead_ins = [...(S.labels.lead_ins || []).filter((x) => x.end <= t || x.start >= next.start), { start: t, end: next.start, author: "human" }].sort((p, q) => p.start - q.start);
+    status(`${fmt(t)}–${fmt(next.start)}: lead-in`); changed();
   }
   // Ready for training: the whole recording counts (less what is excluded), or none of it does. Stored as the
   // reviewed parts, which scoring and training read.
@@ -713,6 +726,7 @@ export function createEngine(env) {
         if (range) markIntermission();
         else status("mark a stretch with [ and ] (or drag along the time ruler) to make it the intermission", true);
         break;
+      case "p": case "P": markLeadIn(t); break;
       case "n": case "N": setSnapping(!snapping); break;
       // Next and previous edit (a cut, an edge, a label's or a source's edge), as in Final Cut Pro.
       case "ArrowDown": { const e = edges().find((x) => x > t + 0.05); if (e !== undefined) seek(e); break; }
