@@ -81,9 +81,9 @@ simple rule (on from the break while the bumper or ad read score stays over a ha
 | | filler skipped | show skipped | offers | at most 2 s of show in them |
 |---|---|---|---|---|
 | after a break, the rule | 26% of 2360 s | 169 s | 50 | 62% |
-| after a break | 52% | 228 s | 102 | 80% |
+| after a break | 51% | 212 s | 101 | 80% |
 | before a break, the rule | 18% of 1632 s | 191 s | 34 | 41% |
-| before a break | 41% | 90 s | 78 | 83% |
+| before a break | 41% | 86 s | 78 | 84% |
 
 What didn't help: speech recognition, a sound classifier, finding repeated sound, and models of games and of other shows
 apart. Most of what a first version got wrong in games were missing labels.
