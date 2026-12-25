@@ -4,7 +4,7 @@
 //! Learning (scikit-learn) stays in Python.
 
 use adbreak_model::{Columns, text};
-use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray1};
+use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2};
 use pyo3::prelude::*;
 use std::collections::BTreeSet;
 
@@ -106,6 +106,89 @@ fn intermissions(play: Vec<f64>, post: &str) -> PyResult<Vec<(f64, f64)>> {
     Ok(adbreak_model::intermission::find(&play, &post).into_iter().map(|b| (b.start, b.end)).collect())
 }
 
+/// One side of a break (`adbreak_model::around::Side`), for training.
+#[pyclass]
+struct Side {
+    side: adbreak_model::around::Side,
+}
+
+#[pymethods]
+impl Side {
+    #[getter]
+    fn index(&self) -> usize {
+        self.side.index
+    }
+    #[getter]
+    fn after(&self) -> bool {
+        self.side.after
+    }
+    #[getter]
+    fn edge(&self) -> f64 {
+        self.side.edge
+    }
+    /// Each shot's start and end, from the break outwards.
+    #[getter]
+    fn spans(&self) -> Vec<(f64, f64)> {
+        self.side.shots.iter().map(|s| (s.start, s.end)).collect()
+    }
+    /// Each shot's picture: shots × the embedding's size.
+    fn embeddings<'py>(&self, py: Python<'py>) -> Bound<'py, PyArray2<f32>> {
+        let width = self.side.shots.first().map_or(0, |s| s.embedding.len());
+        let flat: Vec<f32> = self.side.shots.iter().flat_map(|s| s.embedding.iter().copied()).collect();
+        numpy::ndarray::Array2::from_shape_vec((self.side.shots.len(), width), flat).expect("shots of equal width").into_pyarray(py)
+    }
+    /// The trees' table (`around::rows`), from each shot's picture score.
+    fn rows<'py>(&self, py: Python<'py>, picture: PyReadonlyArray1<f64>) -> PyResult<Bound<'py, PyArray2<f64>>> {
+        let rows = adbreak_model::around::rows(&self.side, picture.as_slice()?);
+        let width = rows.first().map_or(0, Vec::len);
+        let flat: Vec<f64> = rows.into_iter().flatten().collect();
+        numpy::ndarray::Array2::from_shape_vec((flat.len() / width.max(1), width), flat)
+            .map(|a| a.into_pyarray(py))
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))
+    }
+    /// Where the show is back, or stopped (`around::choose`), from each shot's probability of being filler. `post` is the
+    /// model file's, as JSON.
+    fn choose(&self, filler: Vec<f64>, post: &str) -> PyResult<f64> {
+        let post = serde_json::from_str(post).map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+        let s = &self.side;
+        Ok(adbreak_model::around::choose(s.edge, s.after, &self.spans(), &filler, &post))
+    }
+}
+
+/// The shots on both sides of every break (`adbreak_model::around::sides`). `pictures`: seconds × the embedding's size;
+/// `columns`: has_captions, visible, roll_up, new_cue, black, silent; `scores`: ad, bumper, ad_read, play.
+#[pyfunction]
+fn around(
+    py: Python<'_>,
+    pictures: PyReadonlyArray2<f32>,
+    columns: [PyReadonlyArray1<f64>; 6],
+    edges: Vec<f64>,
+    scores: [PyReadonlyArray1<f64>; 4],
+    breaks: Vec<(f64, f64)>,
+) -> PyResult<Vec<Side>> {
+    let [has_captions, visible, roll_up, new_cue, black, silent] = &columns;
+    let c = Columns {
+        has_captions: vec(has_captions)?,
+        visible: vec(visible)?,
+        roll_up: vec(roll_up)?,
+        new_cue: vec(new_cue)?,
+        black: vec(black)?,
+        silent: vec(silent)?,
+    };
+    let [ad, bumper, ad_read, play] = &scores;
+    let s = adbreak_model::around::Scores { ad: vec(ad)?, bumper: vec(bumper)?, ad_read: vec(ad_read)?, play: vec(play)? };
+    let width = pictures.as_array().ncols();
+    let pictures = pictures.as_slice()?;
+    let sides = py.detach(|| adbreak_model::around::sides(pictures.chunks_exact(width.max(1)), &c, &edges, &s, &breaks));
+    Ok(sides.into_iter().map(|side| Side { side }).collect())
+}
+
+/// The around-break trees' input names (`adbreak_model::around::column_names`).
+#[pyfunction]
+fn around_columns() -> Vec<String> {
+    adbreak_model::around::column_names()
+}
+
 /// WebVTT cues (`adbreak_captions::parse_vtt`): (start, end, text), the text its lines joined with a space.
 #[pyfunction]
 fn parse_vtt(text: &str) -> Vec<(f64, f64, String)> {
@@ -167,6 +250,8 @@ fn adbreak_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
         wrap_pyfunction!(to_breaks, m)?,
         wrap_pyfunction!(combine, m)?,
         wrap_pyfunction!(intermissions, m)?,
+        wrap_pyfunction!(around, m)?,
+        wrap_pyfunction!(around_columns, m)?,
         wrap_pyfunction!(parse_vtt, m)?,
         wrap_pyfunction!(tokens, m)?,
         wrap_pyfunction!(text_per_second, m)?,
@@ -176,5 +261,6 @@ fn adbreak_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     ] {
         m.add_function(f)?;
     }
+    m.add_class::<Side>()?;
     Ok(())
 }

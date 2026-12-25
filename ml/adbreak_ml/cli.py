@@ -3,6 +3,7 @@
     uv run adbreak-ml evaluate       # every recording by models that never saw it (after labelling); written as sources
     uv run adbreak-ml export DIR     # the model for Rust (adbreak-model): model.json and a test vector
     uv run adbreak-ml intermissions  # how well intermissions are found, by cross-validation; writes nothing
+    uv run adbreak-ml around         # how well the filler around breaks is found, by cross-validation; writes nothing
     uv run adbreak-ml learning-curve # how the score grows with recordings
     uv run adbreak-ml history        # the kept models; install --version V puts one back
 """
@@ -17,7 +18,7 @@ from .data import recordings
 def main() -> None:
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser(prog="adbreak-ml")
-    ap.add_argument("command", choices=["evaluate", "export", "learning-curve", "intermissions", "history", "install"])
+    ap.add_argument("command", choices=["evaluate", "export", "learning-curve", "intermissions", "around", "history", "install"])
     ap.add_argument("out", nargs="?", default=None, help="the model directory (default: ADBREAK_MODEL_DIR, or model/ beside the database)")
     ap.add_argument("--version", help="install: which kept model (see history)")
     ap.add_argument("--note", default="", help="export: what changed in this model, shown beside its name")
@@ -74,6 +75,10 @@ def _command(a) -> None:
         from . import export
 
         export.evaluate_intermissions([r for r in recs if r.labels])
+    elif a.command == "around":
+        from . import around
+
+        around.evaluate([r for r in recs if r.labels])
     elif a.command == "learning-curve":
         from pathlib import Path
 

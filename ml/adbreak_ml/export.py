@@ -314,6 +314,16 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
     if play is not None:
         model["play"] = {"frame_coef": [float(c) for c in play.coef_[0]], "frame_intercept": float(play.intercept_[0]),
                          "smooth": PLAY_SMOOTH, "post": PLAY_POST}
+    # What there is around the breaks: on the other outputs' scores, each from models that hadn't seen the recording.
+    from . import around as A
+
+    filler = None
+    if play is not None and all(k in model["kinds"] for k in ("bumper", "ad_read")):
+        scores = A.out_of_fold(labelled, [d for d in data if d.rec.id not in held_ids])
+        sides = [e for d in labelled if d.rec.id in scores for e in A.examples(d, scores[d.rec.id])]
+        if len({e.rec for e in sides}) >= 2:
+            filler = A.train(sides)
+            model["around"] = A.export(filler)
     text = json.dumps(model)
     from . import history as _history
 
@@ -340,9 +350,12 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
     sub.ttrail = T.score(tok_trail, text_heads["trail_head"]) if text_heads["trail_head"] else zero
     prob = trees.predict_proba(table(sub, p))[:, 1]
 
-    def head_p(h: dict) -> np.ndarray:
+    def picture_p(h: dict) -> np.ndarray:
         z = x.astype(np.float64) @ np.asarray(h["frame_coef"], np.float32).astype(np.float64) + h["frame_intercept"]
-        return window_mean(1 / (1 + np.exp(-z)), h["smooth"])
+        return 1 / (1 + np.exp(-z))
+
+    def head_p(h: dict) -> np.ndarray:
+        return window_mean(picture_p(h), h["smooth"])
 
     kp = {k: head_p(h) for k, h in model["kinds"].items()}
     kinds = combine(to_breaks(prob, edges, black=black[:n]), {k: to_breaks(v, edges, KIND_POST[k]) for k, v in kp.items()}, kp)
@@ -352,6 +365,17 @@ def export(recs: list[Recording], out: Path, vector_secs: int = 600, note: str =
            "kind_probabilities": {k: v.tolist() for k, v in kp.items()}, "kind_breaks": [list(b) for b in kinds]}
     if play is not None:
         vec["play_probabilities"] = head_p(model["play"]).tolist()
+    if filler is not None:
+        got = A.sides(x, sub.cap, sub.av, edges, [prob, kp["bumper"], kp["ad_read"], picture_p(model["play"])], vec["breaks"])
+        coef = np.asarray(model["around"]["picture_coef"], np.float32).astype(np.float64)
+        vec["around_filler"], vec["around"] = [], []
+        for s in got:
+            shot = s.embeddings().astype(np.float64) @ coef + model["around"]["picture_intercept"]
+            q = filler[1].predict_proba(s.rows(shot))[:, 1].tolist()
+            to = s.choose(q, json.dumps(A.POST))
+            vec["around_filler"].append([s.index, s.after, q])
+            if to != s.edge:
+                vec["around"].append([s.index, s.after, *sorted((s.edge, to))])
     # Installed atomically, the test vector first: a recorder watching model.json reloads when it changes, and
     # checks the model against the test vector made for it (its "model" is model.json's version).
     out.mkdir(parents=True, exist_ok=True)

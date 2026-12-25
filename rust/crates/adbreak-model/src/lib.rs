@@ -11,6 +11,9 @@
 //! 3. a threshold, short gaps closed, short runs dropped, and each break's ends snapped to a black-and-silent
 //!    moment nearby.
 //!
+//! What there is around a break that isn't the show either (a bumper, a sponsor card) has a model of its own on top:
+//! [`Model::around`].
+//!
 //! The trees and weights come from `model.json`, written by `adbreak-ml export` (adbreak's `ml/`), which also writes
 //! test vectors this crate's tests check against. The training code computes the trees' inputs, breaks and caption
 //! tokens with this crate's own functions ([`table`], [`to_breaks_snapping`], [`combine`], [`text`]) through
@@ -18,6 +21,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod around;
 pub mod intermission;
 pub mod text;
 
@@ -110,6 +114,29 @@ struct PlayHead {
     post: intermission::Post,
 }
 
+/// What tells filler from show around a break ([`around`]): a picture score for each shot, then trees on the shots'
+/// columns.
+#[derive(Deserialize)]
+struct AroundHead {
+    picture_coef: Vec<f32>,
+    picture_intercept: f64,
+    columns: Vec<String>,
+    baseline: f64,
+    trees: Vec<Vec<Node>>,
+    post: around::Post,
+}
+
+/// What there is around one break besides the show ([`Model::around`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Filler {
+    /// Which of the breaks, and whether this follows it (it starts where the break ends) or comes before it (it ends
+    /// where the break starts).
+    pub index: usize,
+    pub after: bool,
+    pub start: f64,
+    pub end: f64,
+}
+
 #[derive(Deserialize)]
 struct Json {
     format: u32,
@@ -129,6 +156,9 @@ struct Json {
     /// Live play, for finding intermissions (absent from models that don't).
     #[serde(default)]
     play: Option<PlayHead>,
+    /// What there is around breaks (absent from models that don't say).
+    #[serde(default)]
+    around: Option<AroundHead>,
     /// Caption text inputs (absent from older models, whose trees read no text columns).
     #[serde(default)]
     text: Option<text::Text>,
@@ -207,6 +237,14 @@ impl Model {
         if m.features != feature_names_with(&m.windows, m.text.is_some()) {
             return Err("the model's inputs don't match this code's: retrain or update".into());
         }
+        if let Some(a) = &m.around {
+            if a.picture_coef.len() != m.embedding_dim {
+                return Err("around-break weights don't match the embedding size".into());
+            }
+            if a.columns != around::column_names() {
+                return Err("the around-break model's inputs don't match this code's: retrain or update".into());
+            }
+        }
         Ok(Model { m })
     }
 
@@ -261,6 +299,44 @@ impl Model {
     pub fn intermissions(&self, inputs: &Inputs) -> Vec<Break> {
         let (Some(h), Some(p)) = (&self.m.play, self.play_probabilities(&inputs.rows)) else { return vec![] };
         intermission::find(&p, &h.post)
+    }
+
+    /// What there is around each of the recording's `breaks` ([`Model::breaks`]) that isn't the show, where there is
+    /// enough of it to skip: none from a model without that output. In the breaks' order, what follows one first.
+    pub fn around(&self, inputs: &Inputs, breaks: &[Break]) -> Vec<Filler> {
+        let Some(head) = &self.m.around else { return vec![] };
+        self.around_shots(inputs, breaks)
+            .iter()
+            .filter_map(|(side, filler)| {
+                let spans: Vec<(f64, f64)> = side.shots.iter().map(|s| (s.start, s.end)).collect();
+                let to = around::choose(side.edge, side.after, &spans, filler, &head.post);
+                let (start, end) = if side.after { (side.edge, to) } else { (to, side.edge) };
+                (end > start).then_some(Filler { index: side.index, after: side.after, start, end })
+            })
+            .collect()
+    }
+
+    /// The shots around each break, and each one's probability of being filler.
+    fn around_shots(&self, inputs: &Inputs, breaks: &[Break]) -> Vec<(around::Side, Vec<f64>)> {
+        let Some(head) = &self.m.around else { return vec![] };
+        let rows = &inputs.rows;
+        let (Some(bumper), Some(ad_read), Some(play)) = (self.kind_probabilities("bumper", rows), self.kind_probabilities("ad_read", rows), &self.m.play)
+        else {
+            return vec![];
+        };
+        let play = self.linear(rows, &play.frame_coef, play.frame_intercept);
+        let scores = around::Scores { ad: self.probabilities(inputs), bumper, ad_read, play };
+        let breaks: Vec<(f64, f64)> = breaks.iter().map(|b| (b.start, b.end)).collect();
+        around::sides(rows.iter().map(|r| r.embedding.as_slice()), &Columns::of(rows), &inputs.edges, &scores, &breaks)
+            .into_iter()
+            .map(|side| {
+                let score = |x: &[f32]| x.iter().zip(&head.picture_coef).map(|(a, b)| f64::from(*a) * f64::from(*b)).sum::<f64>() + head.picture_intercept;
+                let picture: Vec<f64> = side.shots.iter().map(|s| score(&s.embedding)).collect();
+                let filler =
+                    around::rows(&side, &picture).iter().map(|x| sigmoid(head.baseline + head.trees.iter().map(|t| self.tree(t, x)).sum::<f64>())).collect();
+                (side, filler)
+            })
+            .collect()
     }
 
     /// Commercial breaks and the other kinds as one list, in time order. A double box takes its time from a
@@ -457,6 +533,13 @@ pub struct TestVector {
     /// The live-play probabilities (empty for models without them).
     #[serde(default)]
     play_probabilities: Vec<f64>,
+    /// What there is around the breaks: which break, whether it follows it, and each shot's probability of being filler
+    /// (absent for models that don't say).
+    #[serde(default)]
+    around_filler: Vec<(usize, bool, Vec<f64>)>,
+    /// And what [`Model::around`] makes of it.
+    #[serde(default)]
+    around: Vec<(usize, bool, f64, f64)>,
 }
 
 impl TestVector {
@@ -509,6 +592,20 @@ impl Model {
             let worst = p.iter().zip(&tv.play_probabilities).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
             if p.len() != tv.play_probabilities.len() || worst >= 1e-4 {
                 return Err(format!("live-play probabilities differ from the test vector's by up to {worst}"));
+            }
+        }
+        if !tv.around_filler.is_empty() {
+            let breaks = self.breaks(&inputs);
+            let got = self.around_shots(&inputs, &breaks);
+            let same = |(side, p): &(around::Side, Vec<f64>), (index, after, want): &(usize, bool, Vec<f64>)| {
+                (side.index, side.after, p.len()) == (*index, *after, want.len()) && p.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-3)
+            };
+            if got.len() != tv.around_filler.len() || !got.iter().zip(&tv.around_filler).all(|(g, w)| same(g, w)) {
+                return Err("the shots around the breaks score differently from the test vector's".into());
+            }
+            let found: Vec<(usize, bool, f64, f64)> = self.around(&inputs, &breaks).iter().map(|f| (f.index, f.after, f.start, f.end)).collect();
+            if found != tv.around {
+                return Err(format!("around the breaks {found:?}, the test vector has {:?}", tv.around));
             }
         }
         if !tv.kind_probabilities.is_empty() {
