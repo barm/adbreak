@@ -26,6 +26,7 @@ jobs:
     name: fmt
     # Formatting needs no build, so no Mac.
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal --component rustfmt && rustup default stable
@@ -35,6 +36,7 @@ jobs:
     name: web
     # The labelling page: optional and separate from the Rust build (`adbreak label --web` serves its build).
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: web
