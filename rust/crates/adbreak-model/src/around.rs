@@ -321,7 +321,9 @@ pub fn choose(edge: f64, after: bool, spans: &[(f64, f64)], filler: &[f64], post
             best = (w, t);
         }
     }
-    if away(best.1) >= post.min_len { best.1 } else { edge }
+    // Filler as far as was looked: the show wasn't found, and [`REACH`] is no moment of its own.
+    let found = away(best.1) < REACH - 0.5;
+    if found && away(best.1) >= post.min_len { best.1 } else { edge }
 }
 
 #[cfg(test)]
@@ -419,5 +421,8 @@ mod tests {
         assert_eq!(choose(200.0, false, &[(194.0, 200.0), (150.0, 194.0)], &[0.95, 0.03], &POST), 194.0);
         assert_eq!(choose(200.0, false, &[(197.0, 200.0), (150.0, 197.0)], &[0.98, 0.02], &POST), 200.0, "too short to offer");
         assert_eq!(choose(200.0, true, &[], &[], &POST), 200.0);
+        // As far as was looked, all of it like filler: where the show is back wasn't found.
+        assert_eq!(choose(100.0, true, &spans, &[0.95; 4], &POST), 100.0);
+        assert_eq!(choose(100.0, true, &spans[..3], &[0.95; 3], &POST), 150.0, "up to the next break it is");
     }
 }

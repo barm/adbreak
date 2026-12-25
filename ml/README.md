@@ -69,7 +69,8 @@ later), so the unit is a shot and the question is which one moment divides fille
   like what surrounds the recording's other breaks and like the rest of the show, and the same of the shots either side;
   gradient-boosted trees make that a probability of being filler;
 - the moment chosen has the most filler skipped, less four times the show skipped, on average over where the show could
-  be back.
+  be back. Filler all the way to the 90 s means the show wasn't found (a drama after a game once looked like that):
+  then there is no offer.
 
 The truth is whatever is labelled touching the break, of any kind, in recordings that label bumpers; it learns from the
 breaks as labelled and as found by a model that hasn't seen the recording, whose edges are some seconds off. It needs
