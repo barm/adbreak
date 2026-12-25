@@ -24,6 +24,7 @@ export function Panel({ engine }: { engine: Engine }) {
   const data: Label[] = S.labels.breaks.map((b: Label, i: number) => ({ ...b, i }));
   const ex: Label[] = S.labels.excluded || [];
   const intermissions: Label[] = S.labels.intermissions || [];
+  const leadIns: Label[] = S.labels.lead_ins || [];
   const excluded = ex.reduce((a: number, r: Label) => a + r.end - r.start, 0);
   // Reviewed time that counts: what isn't excluded.
   const overlap = (r: Label) => ex.reduce((a: number, x: Label) => a + Math.max(0, Math.min(r.end, x.end) - Math.max(r.start, x.start)), 0);
@@ -42,6 +43,7 @@ export function Panel({ engine }: { engine: Engine }) {
           {S.labels.breaks.length} labels · {engine.readiness()}{reviewed > 0 ? ` · ${clock(reviewed)} counts` : ""}
           {excluded ? ` · ${clock(excluded)} excluded` : ""}
           {intermissions.map((x) => ` · intermission ${clock(x.start)}–${clock(x.end)}${x.author === "claude" ? " (Claude's)" : ""}`).join("")}
+          {leadIns.length ? ` · ${leadIns.length} lead-ins` : ""}
           {unchecked ? ` · ${unchecked} of Claude's to check (C)` : ""}
         </Text>
         <Table

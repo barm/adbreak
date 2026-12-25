@@ -91,6 +91,21 @@ A show that isn't a game: switch on **Not a game**, which teaches the model that
 whose intermission isn't labelled yet, or that has none (volleyball, say), stays off: only recordings with one of the
 two are learned from.
 
+## Lead-ins
+
+In a game, once the last play before a break is over, what follows is the way out to the commercials: replays, the crowd,
+the sideline, the network's graphic. That stretch is a **lead-in**, another layer of its own: a bumper or an ad read inside
+it is labelled as usual, and the rest of it stays programme. A player can offer to skip it; nothing skips it by itself.
+
+- It starts when the last play is over: the whistle, or the cut away from the play. A kick is over when it is good or
+  missed, a punt when the return is. A replay between two plays is the game, not a lead-in.
+- It ends where the commercials (or the double box) start. Go to its start and press **P**: it runs from there to the
+  next break.
+- Teams lining up without a snap (the clock running out, a time-out) is not a play. A challenge, a penalty or an injury
+  after the last play is part of the lead-in; when a review changes the call, it starts after the decision.
+- A break with no play before it has none: before the game, during the intermission, after the final whistle.
+- Label every break of the game, or none: a break without one, in a game that has others, says the show runs up to it.
+
 ## How each kind is used
 
 | Kind | Break score (`adbreak eval`) | Model |
@@ -107,7 +122,7 @@ so they are weak until more are labelled; every labelled one helps.
 
 ## Who placed a label
 
-Each label, intermissions too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
+Each label, intermissions and lead-ins too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
 and the sources). The labelling page makes every label it adds, moves, splits or re-kinds a person's, and accepting a
 suggestion is a person's choice too. Claude's labels show with a dashed outline until a person confirms them (**C**,
 which then goes on to the next one to check) or edits them. Labels saved before authors were recorded have none.
@@ -122,10 +137,12 @@ which then goes on to the next one to check) or edits them. Labels saved before 
     { "start": 812.4, "end": 1003.1, "kind": "ad", "author": "human" },
     { "start": 1003.1, "end": 1021.0, "kind": "ad_read", "author": "claude" }
   ],
-  "intermissions": [{ "start": 5391.0, "end": 6229.0, "author": "claude" }]
+  "intermissions": [{ "start": 5391.0, "end": 6229.0, "author": "claude" }],
+  "lead_ins": [{ "start": 789.6, "end": 812.4, "author": "claude" }]
 }
 ```
 
-`intermissions` is absent until someone has looked, and an empty list for a show that is not a game.
+`intermissions` is absent until someone has looked, and an empty list for a show that is not a game. `lead_ins` is
+absent until someone has looked at every break.
 
 Times are seconds from the start of the recording's media.
