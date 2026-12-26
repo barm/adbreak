@@ -364,5 +364,62 @@
       "end": 3823.0,
       "author": "claude"
     }
+  ],
+  "lead_ins": [
+    {
+      "start": 281.498,
+      "end": 306.6,
+      "author": "claude"
+    },
+    {
+      "start": 953.619,
+      "end": 963.25,
+      "author": "claude"
+    },
+    {
+      "start": 1314.847,
+      "end": 1344.0,
+      "author": "claude"
+    },
+    {
+      "start": 1986.201,
+      "end": 2013.7852921922372,
+      "author": "claude"
+    },
+    {
+      "start": 2571.619,
+      "end": 2611.0,
+      "author": "claude"
+    },
+    {
+      "start": 4274.971,
+      "end": 4290.0,
+      "author": "claude"
+    },
+    {
+      "start": 5005.868,
+      "end": 5025.9,
+      "author": "claude"
+    },
+    {
+      "start": 5497.976,
+      "end": 5518.75,
+      "author": "claude"
+    },
+    {
+      "start": 5854.699,
+      "end": 5885.685613618546,
+      "author": "claude"
+    },
+    {
+      "start": 6584.078,
+      "end": 6608.966903415672,
+      "author": "claude"
+    },
+    {
+      "start": 6816.476,
+      "end": 6839.5,
+      "author": "claude"
+    }
   ]
 }

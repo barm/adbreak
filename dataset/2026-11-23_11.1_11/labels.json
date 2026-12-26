@@ -424,5 +424,107 @@
       "end": 7077.0,
       "author": "claude"
     }
+  ],
+  "lead_ins": [
+    {
+      "start": 732.131,
+      "end": 750.9,
+      "author": "claude"
+    },
+    {
+      "start": 1309.091,
+      "end": 1330.8,
+      "author": "claude"
+    },
+    {
+      "start": 1623.3,
+      "end": 1643.3,
+      "author": "claude"
+    },
+    {
+      "start": 2313.495,
+      "end": 2330.0,
+      "author": "claude"
+    },
+    {
+      "start": 2629.61,
+      "end": 2658.8,
+      "author": "claude"
+    },
+    {
+      "start": 2931.178,
+      "end": 2942.660506650316,
+      "author": "claude"
+    },
+    {
+      "start": 3633.363,
+      "end": 3648.2,
+      "author": "claude"
+    },
+    {
+      "start": 3862.609,
+      "end": 3885.1,
+      "author": "claude"
+    },
+    {
+      "start": 4454.233,
+      "end": 4465.5,
+      "author": "claude"
+    },
+    {
+      "start": 4664.326,
+      "end": 4683.3,
+      "author": "claude"
+    },
+    {
+      "start": 5060.505,
+      "end": 5106.3,
+      "author": "claude"
+    },
+    {
+      "start": 5341.5,
+      "end": 5373.5,
+      "author": "claude"
+    },
+    {
+      "start": 7269.562,
+      "end": 7289.0,
+      "author": "claude"
+    },
+    {
+      "start": 7587.7,
+      "end": 7604.7,
+      "author": "claude"
+    },
+    {
+      "start": 8269.244,
+      "end": 8288.3,
+      "author": "claude"
+    },
+    {
+      "start": 8889.481,
+      "end": 8927.9,
+      "author": "claude"
+    },
+    {
+      "start": 9297.855,
+      "end": 9316.2,
+      "author": "claude"
+    },
+    {
+      "start": 10070.177,
+      "end": 10086.1,
+      "author": "claude"
+    },
+    {
+      "start": 10566.9,
+      "end": 10583.9,
+      "author": "claude"
+    },
+    {
+      "start": 10848.588,
+      "end": 10871.9,
+      "author": "claude"
+    }
   ]
 }

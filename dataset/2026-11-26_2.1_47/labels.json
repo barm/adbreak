@@ -152,5 +152,37 @@
   "labelled_kinds": [
     "bumper",
     "credits"
+  ],
+  "lead_ins": [
+    {
+      "start": 1326.025,
+      "end": 1348.2907798,
+      "author": "claude"
+    },
+    {
+      "start": 2291.7,
+      "end": 2317.735526743313,
+      "author": "claude"
+    },
+    {
+      "start": 3300.08,
+      "end": 3323.8084773648743,
+      "author": "claude"
+    },
+    {
+      "start": 3853.483,
+      "end": 3934.61,
+      "author": "claude"
+    },
+    {
+      "start": 5184.913,
+      "end": 5204.58,
+      "author": "claude"
+    },
+    {
+      "start": 5802.964,
+      "end": 5835.696528476669,
+      "author": "claude"
+    }
   ]
 }

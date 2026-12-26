@@ -363,5 +363,117 @@
       "end": 6275.0,
       "author": "claude"
     }
+  ],
+  "lead_ins": [
+    {
+      "start": 773.957,
+      "end": 782.88,
+      "author": "claude"
+    },
+    {
+      "start": 1186.552,
+      "end": 1209.61,
+      "author": "claude"
+    },
+    {
+      "start": 1469.3,
+      "end": 1480.35,
+      "author": "claude"
+    },
+    {
+      "start": 1950.6,
+      "end": 1991.62,
+      "author": "claude"
+    },
+    {
+      "start": 2298.6,
+      "end": 2321.64,
+      "author": "claude"
+    },
+    {
+      "start": 2702.516,
+      "end": 2716.21,
+      "author": "claude"
+    },
+    {
+      "start": 3168.0,
+      "end": 3179.04,
+      "author": "claude"
+    },
+    {
+      "start": 3483.83,
+      "end": 3516.45,
+      "author": "claude"
+    },
+    {
+      "start": 3790.5,
+      "end": 3822.53,
+      "author": "claude"
+    },
+    {
+      "start": 4326.339,
+      "end": 4336.5,
+      "author": "claude"
+    },
+    {
+      "start": 4583.079,
+      "end": 4591.47,
+      "author": "claude"
+    },
+    {
+      "start": 4909.0,
+      "end": 4947.01,
+      "author": "claude"
+    },
+    {
+      "start": 5445.29,
+      "end": 5481.26,
+      "author": "claude"
+    },
+    {
+      "start": 6453.3,
+      "end": 6464.29,
+      "author": "claude"
+    },
+    {
+      "start": 6722.7,
+      "end": 6739.68,
+      "author": "claude"
+    },
+    {
+      "start": 7033.3,
+      "end": 7044.34,
+      "author": "claude"
+    },
+    {
+      "start": 7324.7,
+      "end": 7353.71,
+      "author": "claude"
+    },
+    {
+      "start": 8620.128,
+      "end": 8666.41,
+      "author": "claude"
+    },
+    {
+      "start": 9125.0,
+      "end": 9147.95,
+      "author": "claude"
+    },
+    {
+      "start": 9435.459,
+      "end": 9452.19,
+      "author": "claude"
+    },
+    {
+      "start": 10190.48,
+      "end": 10241.6,
+      "author": "claude"
+    },
+    {
+      "start": 10815.1,
+      "end": 10850.06,
+      "author": "claude"
+    }
   ]
 }
