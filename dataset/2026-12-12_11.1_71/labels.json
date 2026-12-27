@@ -23,10 +23,10 @@
       "author": "claude"
     },
     {
-      "start": 3225.99,
+      "start": 3201.548,
       "end": 3229.19,
       "kind": "bumper",
-      "author": "claude"
+      "author": "human"
     },
     {
       "start": 3229.19,
@@ -37,14 +37,14 @@
     {
       "start": 3430.2,
       "end": 3436.3,
-      "kind": "ad_read",
-      "author": "claude"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3436.3,
       "end": 3445.61,
-      "kind": "bumper",
-      "author": "claude"
+      "kind": "ad",
+      "author": "human"
     },
     {
       "start": 3453.97,
@@ -55,8 +55,8 @@
     {
       "start": 3594.52,
       "end": 3596.99,
-      "kind": "ad_read",
-      "author": "claude"
+      "kind": "bumper",
+      "author": "human"
     },
     {
       "start": 3596.99,
@@ -84,15 +84,15 @@
     },
     {
       "start": 3722.45,
-      "end": 3857.02,
+      "end": 3843.3561833333333,
       "kind": "ad",
-      "author": "claude"
+      "author": "human"
     },
     {
-      "start": 3857.02,
+      "start": 3843.3561833333333,
       "end": 3871.9,
       "kind": "ad_read",
-      "author": "claude"
+      "author": "human"
     },
     {
       "start": 3871.9,
@@ -105,6 +105,18 @@
       "end": 4090.99,
       "kind": "ad",
       "author": "claude"
+    },
+    {
+      "start": 4090.99,
+      "end": 4134.397,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 6284.1751453262,
+      "end": 6285.558290880259,
+      "kind": "ad",
+      "author": "human"
     }
   ],
   "labelled_kinds": [
@@ -113,9 +125,17 @@
   ],
   "intermissions": [
     {
-      "start": 3202.0,
+      "start": 3225.989,
       "end": 4136.0,
-      "author": "claude"
+      "author": "human"
     }
-  ]
+  ],
+  "show_start": {
+    "at": 67.85111666666667,
+    "author": "human"
+  },
+  "show_end": {
+    "at": 7437.163066666576,
+    "author": "human"
+  }
 }

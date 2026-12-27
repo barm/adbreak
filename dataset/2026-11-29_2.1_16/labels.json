@@ -36,15 +36,15 @@
     },
     {
       "start": 782.88,
-      "end": 917.98,
+      "end": 918.4008111111111,
       "kind": "ad",
-      "author": "claude"
+      "author": "human"
     },
     {
-      "start": 917.98,
+      "start": 918.4008111111111,
       "end": 942.2,
       "kind": "bumper",
-      "author": "claude"
+      "author": "human"
     },
     {
       "start": 1209.61,
@@ -475,5 +475,13 @@
       "end": 10850.06,
       "author": "claude"
     }
-  ]
+  ],
+  "show_start": {
+    "at": 193.26,
+    "author": "human"
+  },
+  "show_end": {
+    "at": 11865.504,
+    "author": "human"
+  }
 }
