@@ -104,6 +104,8 @@ struct Row {
     reviewed: f64,
     usable: f64,
     breaks: usize,
+    /// Where the show ends, once marked (the recording's own end: it was still on when the recording stopped).
+    show_end: Option<f64>,
     sources: Vec<String>,
     /// Whether the media store has its copy.
     media: bool,
@@ -124,6 +126,7 @@ async fn list(State(data): State<Shared>) -> Result<Json<Vec<Row>>, Error> {
             duration: r.duration,
             reviewed: e.labels.as_ref().map_or(0.0, |l| l.usable_reviewed().iter().map(|s| s.len()).sum()),
             breaks: e.labels.as_ref().map_or(0, |l| l.breaks.len()),
+            show_end: e.labels.as_ref().and_then(|l| l.show_end).map(|e| e.at),
             sources: e.suggestions.map(|s| s.sources.into_iter().map(|s| s.name).collect()).unwrap_or_default(),
         });
     }
