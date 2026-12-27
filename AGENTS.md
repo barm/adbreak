@@ -33,7 +33,8 @@ data or commit messages. A recording's source is `"recorder"`.
   `src/model.rs` in the CLI). `web/src/model.ts` holds the shared data and `useModel`. React + Vite on the Astryx design system (follow `web/AGENTS.md`). Optional and
   decoupled from Rust: `adbreak label` serves its build from `web/dist` at run time (`--web`), and says how to build
   it when there is none. `src/editor/engine.ts` is the editing engine (canvas timeline, keys, undo, saving), ported
-  from the plain-JS page; the React components around it are Astryx. Before committing web changes:
+  from the plain-JS page; its `rows()` lists the timeline's tracks (labels over what the model finds of the same, from
+  the `model` source and `/api/recordings/<id>/found`), and a new kind of label needs its track there; the React components around it are Astryx. Before committing web changes:
   `cd web && npm run typecheck && npm run build`.
 - A fixed **held-out set** (`adbreak holdout add/remove`, table `holdout`) is never trained on, the installed model included; every model is scored on it (`evaluate` trains once on the rest; `adbreak eval` and the app score only it). Without one, scoring falls back to leave-one-recording-out. The headline score is `model-cv`: `evaluate` also scores every labelled recording, held out or not, by 5-fold cross-validation by recording, and `model-new-network` by leave-one-network-out; `adbreak eval` and the app score those two over every labelled recording (rows from an older `evaluate` run than the recording's `model` source are left out).
 - The dataset is a SQLite database (`crates/adbreak-db`; `ADBREAK_DB`, default

@@ -78,7 +78,8 @@ Two things that look like advertising but are programme:
 ## Intermissions
 
 A game's halftime, or the break between periods, is a layer of its own: the commercials, ad reads and bumpers inside
-it are labelled as usual. Choose the stretch (`[` and `]` at its ends) and press **H**.
+it are labelled as usual. Drag it out on the timeline's **Game** track, or choose the stretch (`[` and `]` at its ends)
+and press **H**.
 
 - It starts when the last play is over: replays of it and a word with the coach on the way off are part of the
   intermission. Check the clock: a break with seconds left on it is a commercial break, and play comes back.
@@ -100,7 +101,7 @@ it is labelled as usual, and the rest of it stays programme. A player can offer 
 - It starts when the last play is over: the whistle, or the cut away from the play. A kick is over when it is good or
   missed, a punt when the return is. A replay between two plays is the game, not a lead-in.
 - It ends where the commercials (or the double box) start. Go to its start and press **P**: it runs from there to the
-  next break.
+  next break. Or drag it out on the **Game** track, up to the break.
 - Teams lining up without a snap (the clock running out, a time-out) is not a play. A challenge, a penalty or an injury
   after the last play is part of the lead-in; when a review changes the call, it starts after the decision.
 - A break with no play before it has none: before the game, during the intermission, after the final whistle.
@@ -109,7 +110,8 @@ it is labelled as usual, and the rest of it stays programme. A player can offer 
 ## Where the show ends
 
 A recording that keeps going after its show teaches where shows end, so that a recorder can keep recording while one is
-still on. One mark per recording: go to where the show gives way to something else and press **E**.
+still on. One mark per recording: go to where the show gives way to something else and press **E**, or drag the end of the
+timeline's **Show** track there.
 
 - A game ends when its broadcast does, not at the final whistle: the handshakes, the interviews on the field and the
   announcers' sign-off are still the show. The postgame show from the studio, the news, the next game or the next show

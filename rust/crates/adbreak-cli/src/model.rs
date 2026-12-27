@@ -46,7 +46,44 @@ impl Model {
 }
 
 pub fn router(model: Arc<Model>) -> Router {
-    Router::new().route("/api/model", get(show)).route("/api/model/run", get(job).post(run)).with_state(model)
+    Router::new().route("/api/model", get(show)).route("/api/model/run", get(job).post(run)).route("/api/recordings/{id}/found", get(found)).with_state(model)
+}
+
+/// What the installed model finds in a recording besides the kinds on screen (those are a source, `model`), as a
+/// recorder would: for the timeline, next to the labels of the same things.
+#[derive(Serialize, Default)]
+struct Found {
+    intermissions: Vec<adbreak_labels::Span>,
+    around: Vec<Around>,
+}
+
+/// What is around a break besides the show: what a recorder can offer to skip.
+#[derive(Serialize)]
+struct Around {
+    start: f64,
+    end: f64,
+    /// Whether it follows the break (else it comes before it).
+    after: bool,
+}
+
+async fn found(State(m): State<Arc<Model>>, axum::extract::Path(id): axum::extract::Path<String>) -> Result<Json<Found>, (StatusCode, String)> {
+    let bad = |e: anyhow::Error| (StatusCode::BAD_REQUEST, format!("{e:#}"));
+    tokio::task::spawn_blocking(move || find(&m, &id)).await.map_err(anyhow::Error::from).flatten().map(Json).map_err(bad)
+}
+
+fn find(m: &Model, id: &str) -> anyhow::Result<Found> {
+    let dir = m.data.media_dir(&m.data.resolve(id)?);
+    let (features, file) = (dir.join("features"), m.dir.join("model.json"));
+    // The pictures a recorder scans, when ingest had them, or the small copy's.
+    let name = [crate::features::FULL, crate::features::NAME].into_iter().find(|n| adbreak_features::store::exists(&features, n));
+    let (Some(name), true) = (name, file.is_file()) else { return Ok(Found::default()) };
+    let model = adbreak_model::Model::from_json(&std::fs::read_to_string(&file)?).map_err(anyhow::Error::msg)?;
+    let mut inputs = adbreak_features::store::read(&features, name)?.inputs;
+    adbreak_features::with_captions(&mut inputs, &std::fs::read_to_string(dir.join("captions.vtt")).unwrap_or_default());
+    Ok(Found {
+        intermissions: model.intermissions(&inputs).iter().map(|b| adbreak_labels::Span::new(b.start, b.end)).collect(),
+        around: model.around(&inputs, &model.breaks(&inputs)).iter().map(|f| Around { start: f.start, end: f.end, after: f.after }).collect(),
+    })
 }
 
 #[derive(Serialize)]

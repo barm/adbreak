@@ -116,7 +116,7 @@ adbreak suggest 2026-11-24_2.1_32
 adbreak features 2026-11-24_2.1_32
 adbreak cuts 2026-11-24_2.1_32
 
-# Review in a browser: the recording, every source on a timeline, the labels.
+# Review in a browser: the recording, and the labels on a timeline over what the model finds.
 adbreak label            # http://127.0.0.1:8585
 
 # Score every source against the labels.
@@ -133,6 +133,10 @@ video and AAC sound), and optionally `captions.vtt`, `suggestions.json` (sources
 its own break scan), `labels.json` and `features/full-v1.{f32,json}` (the recorder's inputs, as above; ingest
 keeps them as the recording's full-resolution inputs). Recordings are named by their dataset id or any unique part of it. Every command uses
 the database (`--db`, `ADBREAK_DB`); start one from the snapshot with `adbreak dataset import dataset`.
+
+The timeline has three tracks of labels: **On screen** (the kinds, one at a time), **Game** (intermissions and lead-ins,
+which lie over them) and **Show** (where it ends). Under the first two is what the installed model finds of the same;
+select one of those and press `A` to take it. **Model details** (`D`) opens the model's outputs and inputs, each second.
 
 On the labelling page, `I` and `O` mark a label's start and end, `A` accepts a selected suggestion, `↑`/`↓` jump between edits (shot cuts, edges, labels'
 and sources' edges) and `N` turns snapping to them on or off; `1`–`6` set a label's kind. `[` and `]` (or dragging along the time ruler) choose a stretch: `X` excludes it (bad
