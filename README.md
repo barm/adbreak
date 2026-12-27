@@ -137,6 +137,8 @@ the database (`--db`, `ADBREAK_DB`); start one from the snapshot with `adbreak d
 The timeline has three tracks of labels: **On screen** (the kinds, one at a time), **Game** (intermissions and lead-ins,
 which lie over them) and **Show** (where it ends). Under the first two is what the installed model finds of the same;
 select one of those and press `A` to take it. **Model details** (`D`) opens the model's outputs and inputs, each second.
+Scroll over the timeline to zoom, sideways to move along it. The list of labels, with the notes and what is labelled, opens
+with `\`.
 
 On the labelling page, `I` and `O` mark a label's start and end, `A` accepts a selected suggestion, `↑`/`↓` jump between edits (shot cuts, edges, labels'
 and sources' edges) and `N` turns snapping to them on or off; `1`–`6` set a label's kind. `[` and `]` (or dragging along the time ruler) choose a stretch: `X` excludes it (bad

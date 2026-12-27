@@ -28,7 +28,7 @@ export const HELP: [string, string][] = [
   ["D", "the model's details, open or closed"],
   ["- =", "zoom the timeline out, in"],
   ["⌘Z ⌘⇧Z", "undo, redo"],
-  ["\\", "hide or show this panel"],
+  ["\\", "show or hide the list of labels, notes and what is labelled"],
   ["?", "show these shortcuts"],
   ["Esc", "cancel a stretch or a half-marked label; otherwise stop playback (and clear the selection)"],
 ];
@@ -58,7 +58,7 @@ export function Shortcuts({ isOpen, onOpenChange, children }: { isOpen: boolean;
           />
           <Text type="supporting" color="secondary">
           Click a label's start or end to close in on that edge, its length to frame it. Drag anywhere on the timeline to scrub; click a span
-          to select it; drag a label's start or end to move it (where two labels touch, both move; hold ⌥ to move one). Pinch, or ⌥-scroll,
+          to select it; drag a label's start or end to move it (where two labels touch, both move; hold ⌥ to move one). Scroll up or down, or pinch,
           on the timeline zooms around the pointer, anywhere else around the playhead; swipe sideways to pan. Right-click a label for its
           kind, split and delete; the time ruler for intermissions and to exclude bad stretches. Changes save as you go.
         </Text>
