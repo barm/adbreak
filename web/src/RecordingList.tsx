@@ -23,6 +23,7 @@ type Row = {
   reviewed: number;
   usable: number;
   breaks: number;
+  show_start: number | null;
   show_end: number | null;
   sources: string[];
   media: boolean;
@@ -67,8 +68,9 @@ export function RecordingList() {
     // Ready for training (the switch on its page), partly reviewed (from before the switch), being labelled, or not yet.
     { key: "status", header: "Status", renderCell: (r: Row) => <Text color={ready(r) ? "primary" : "secondary"}>{status(r)}</Text> },
     { key: "breaks", header: "Labels", align: "end" as const, renderCell: (r: Row) => r.breaks || "" },
-    // Where the show ends, or that it was still on when the recording stopped.
-    { key: "show_end", header: "Show ends", align: "end" as const, renderCell: (r: Row) => (r.show_end === null ? "" : r.show_end >= r.duration - 0.5 ? "still on" : clock(r.show_end)) },
+    // Where the show starts and ends, or that it was already on, or still on, at the recording's own ends.
+    { key: "show_start", header: "Begins", align: "end" as const, renderCell: (r: Row) => (r.show_start === null ? "" : r.show_start < 0.5 ? "already on" : clock(r.show_start)) },
+    { key: "show_end", header: "Ends", align: "end" as const, renderCell: (r: Row) => (r.show_end === null ? "" : r.show_end >= r.duration - 0.5 ? "still on" : clock(r.show_end)) },
     { key: "f1", header: "F1", align: "end" as const, renderCell: (r: Row) => (s(r)?.model ? pct(s(r)!.model!.f1) : "") },
     { key: "cv", header: "CV", align: "end" as const, renderCell: (r: Row) => (s(r)?.cv ? pct(s(r)!.cv!.f1) : "") },
     { key: "nn", header: "New network", align: "end" as const, renderCell: (r: Row) => (s(r)?.new_network ? pct(s(r)!.new_network!.f1) : "") },
