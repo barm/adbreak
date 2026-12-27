@@ -267,7 +267,7 @@ export function createEngine(env) {
       const label = fmt(hoverT), w = c.measureText(label).width + 8, lx = Math.min(hx + 4, g.w - w);
       c.fillStyle = "rgba(0,0,0,0.75)"; c.fillRect(lx, 0, w, 16); c.fillStyle = "#fff"; c.fillText(label, lx + 4, 8);
     }
-    if (env.zoomEl) env.zoomEl.textContent = vspan >= S.dur - 0.5 ? "whole recording" : `showing ${fmt(vspan).replace(/\.\d$/, "")} · pinch or ⌥-scroll to zoom`;
+    if (env.zoomEl) env.zoomEl.textContent = vspan >= S.dur - 0.5 ? "whole recording · scroll over the timeline to zoom" : `showing ${fmt(vspan).replace(/\.\d$/, "")} · scroll to zoom, sideways to move along`;
   }
 
   // The show's bar: from the recording's start to where the show ends; dashed until that is marked.
@@ -560,16 +560,19 @@ export function createEngine(env) {
     const src = S.sources.find((s) => s.name === name);
     return !!(src && src.trained_on && S.fingerprint && src.trained_on !== S.fingerprint);
   }
-  // Trackpad: pinch (sent as ctrl+wheel) or ⌥+scroll zooms around the pointer; a sideways two-finger swipe pans.
+  // Over the timeline, as in Final Cut Pro: scrolling up or down (or a pinch, sent as ctrl+wheel) zooms around the
+  // pointer, a sideways swipe pans. Which one is settled when the swipe starts, so a slanted one doesn't do both.
+  let swipe = null, swipeAt = 0;
   on(tl, "wheel", (ev) => {
     if (!S) return;
+    ev.preventDefault();
     const h = hit(ev), g = geometry();
-    if (ev.ctrlKey || ev.altKey) {
-      ev.preventDefault();
+    if (!swipe || ev.timeStamp - swipeAt > 150) swipe = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? "pan" : "zoom";
+    swipeAt = ev.timeStamp;
+    if (ev.ctrlKey || ev.altKey || swipe === "zoom") {
       const anchor = h.x >= NAME ? h.t : (vs + vspan / 2);
       zoomAt(Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.002)), anchor);
-    } else if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
-      ev.preventDefault();
+    } else {
       vs += ev.deltaX * vspan / (g.w - NAME); clampView(); draw();
     }
   }, { passive: false });

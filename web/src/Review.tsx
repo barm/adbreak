@@ -30,9 +30,16 @@ interface Tag { left: number; top: number; text: string; i: number }
 // The timeline's name column, as the engine draws it (its NAME).
 const NAME = 136;
 
+// Menus are as tall as their items, and scroll only when the window is shorter (the components stop at 300 px). The
+// dropdown takes a number and bounds it by the window itself; the right-click menu takes a style.
+const MENU_MAX_HEIGHT = 2000;
+const MENU_STYLE: CSSProperties = { maxHeight: "calc(100dvh - 2 * var(--spacing-4))" };
+
 const styles: Record<string, CSSProperties> = {
   stage: { position: "relative", background: "var(--color-background-inverse, black)", borderRadius: "var(--radius-2)" },
   video: { display: "block", width: "100%", maxHeight: "50vh", background: "black" },
+  // Without the list under the timeline, the picture gets some of its room.
+  tallVideo: { display: "block", width: "100%", maxHeight: "60vh", background: "black" },
   caption: {
     position: "absolute", insetInline: 0, bottom: "var(--spacing-8)", textAlign: "center", pointerEvents: "none",
     color: "white", textShadow: "0 1px 3px black", whiteSpace: "pre-line",
@@ -68,7 +75,9 @@ export function Review({ id }: { id: string }) {
   const [tag, setTag] = useState<Tag | null>(null);
   const [menu, setMenu] = useState<object[]>([]);
   const [keysOpen, setKeysOpen] = useState(false);
-  const [placement, setPlacement] = useState<Placement>(() => (localStorage.getItem("adbreak.layout") as Placement) || "below");
+  // The list of labels is hidden when a recording opens: the timeline shows and edits the same things. `\` opens it where
+  // it was last.
+  const [placement, setPlacement] = useState<Placement>("hidden");
   const placementRef = useRef(placement);
   placementRef.current = placement;
 
@@ -77,7 +86,6 @@ export function Review({ id }: { id: string }) {
 
   const place = (p: Placement) => {
     if (p !== "hidden") localStorage.setItem("adbreak.shownLayout", p);
-    localStorage.setItem("adbreak.layout", p);
     setPlacement(p);
   };
 
@@ -115,7 +123,7 @@ export function Review({ id }: { id: string }) {
 
   const panel = engine && engine.state() ? <Panel engine={engine} /> : null;
   const timeline = (
-    <ContextMenu items={menu.length ? (withKeys(menu) as never) : [{ label: "…" }]} menuWidth="260px" label="Label">
+    <ContextMenu items={menu.length ? (withKeys(menu) as never) : [{ label: "…" }]} menuWidth="260px" label="Label" style={MENU_STYLE}>
       <Stack
         style={styles.timeline}
         onContextMenuCapture={(ev: React.MouseEvent) => {
@@ -132,6 +140,7 @@ export function Review({ id }: { id: string }) {
               items={tagItems as never}
               onOpenChange={(open) => open && setMenu([...menu])}
               menuWidth="260px"
+              menuMaxHeight={MENU_MAX_HEIGHT}
             />
           </Stack>
         )}
@@ -166,10 +175,10 @@ export function Review({ id }: { id: string }) {
             </>
           }
           centerContent={
-            <SegmentedControl label="Panel" value={placement} onChange={(v) => place(v as Placement)}>
-              <SegmentedControlItem value="below" label="Panel below" icon={<Icon icon={RectangleStackIcon} size="sm" />} isLabelHidden />
-              <SegmentedControlItem value="side" label="Panel at the side" icon={<Icon icon={ViewColumnsIcon} size="sm" />} isLabelHidden />
-              <SegmentedControlItem value="hidden" label="No panel" icon={<Icon icon={StopIcon} size="sm" />} isLabelHidden />
+            <SegmentedControl label="List of labels" value={placement} onChange={(v) => place(v as Placement)}>
+              <SegmentedControlItem value="below" label="List below" icon={<Icon icon={RectangleStackIcon} size="sm" />} isLabelHidden />
+              <SegmentedControlItem value="side" label="List at the side" icon={<Icon icon={ViewColumnsIcon} size="sm" />} isLabelHidden />
+              <SegmentedControlItem value="hidden" label="No list" icon={<Icon icon={StopIcon} size="sm" />} isLabelHidden />
             </SegmentedControl>
           }
           endContent={
@@ -204,7 +213,7 @@ export function Review({ id }: { id: string }) {
             <StackItem size="fill" style={styles.fill}>
               <Stack gap={2} padding={2}>
                 <Stack style={styles.stage}>
-                  <video ref={video} style={styles.video} playsInline controls preload="auto" />
+                  <video ref={video} style={placement === "below" ? styles.video : styles.tallVideo} playsInline controls preload="auto" />
                   <Text ref={cap as never} style={styles.caption} size="lg">{""}</Text>
                 </Stack>
                 <Stack direction="horizontal" gap={3} align="center">
