@@ -6,11 +6,13 @@
 import Hls from "hls.js";
 
 export const KINDS = ["ad", "double_box", "ad_read", "bumper", "credits", "paid_programming"];
-/** The layers of their own over the labels: their field, their name, their tint and how to change one. */
-const LAYERS = [
-  { key: "intermissions", name: "intermission", rgb: "176,132,255", how: "Choose it, to move an end ([ and ], then H)" },
-  { key: "lead_ins", name: "lead-in", rgb: "96,190,160", how: "" },
-];
+/** The marks on the Game track: their field, their name and their colour. They may lie over each other and over the
+ *  labels on screen (a lead-in runs into its break, an intermission has breaks inside). */
+const LAYERS = {
+  intermissions: { name: "intermission", rgb: "176,132,255" },
+  lead_ins: { name: "lead-in", rgb: "96,190,160" },
+};
+const BREAKS = ["ad", "double_box"];
 export const KIND_NAME = { ad: "commercial break", double_box: "double box", ad_read: "ad read", bumper: "bumper", credits: "credits", paid_programming: "paid programming" };
 /** Kinds labelled only in newer recordings: a recording lists the ones it has labelled throughout (labelled_kinds). */
 export const OPTIONAL_KINDS = ["bumper", "credits"];
@@ -37,7 +39,7 @@ export function createEngine(env) {
   function renderList() { env.render(); }
   const KIND_RGB = { double_box: [76, 177, 245], ad_read: [245, 165, 36], bumper: [214, 64, 159], credits: [151, 131, 101] };
   const KIND_COLOR = { ad: "var(--ad)", double_box: "var(--double)", ad_read: "var(--adread)", bumper: "var(--bumper)", credits: "var(--credits)", paid_programming: "var(--paid)" };
-  const SOURCE_COLOR = { captions: "#12a594", "logo-detector": "#ad7f58", recorder: "#8b8d98" };
+  const SOURCE_COLOR = { captions: "#12a594" };
   // The visible stretch of the timeline: from vs, vspan seconds long (continuous zoom; see zoomAt).
   const MIN_SPAN = 5;
   let vs = 0, vspan = 1;
@@ -48,7 +50,9 @@ export function createEngine(env) {
   // A stretch chosen with [ and ] or a drag along the time ruler: X excludes it, ⌫ includes it again.
   let range = null, rangeFrom = null, rangeMark = null;
   // A new label being dragged out on the labels row: where the drag began, and where it is now.
-  let newFrom = null, newTo = null;
+  let newFrom = null, newTo = null, newTrack = "screen";
+  // Whether the edge being dragged has moved.
+  let dragged = false;
 
   function status(msg, err) { env.status(msg, !!err); }
   const VARS = { "--ad": "#e5484d", "--double": "#4cb1f5", "--adread": "#f5a524", "--paid": "#8e4ec6", "--bumper": "#d6409f", "--credits": "#978365", "--dim": "#9a9aa6", "--line": "#2c2c34", "--warn": "#f5a524", "--accent": "#3e63dd" };
@@ -62,46 +66,61 @@ export function createEngine(env) {
   }
 
   // ---- timeline ----
-  const ROW = 22, NAME = 136, TOP = 18;
+  const ROW = 28, NAME = 136, TOP = 18;
   // What each timeline row is, for its ⓘ popover.
   const ROW_INFO = {
-    labels: "The ground truth, and the row you edit, marking what is on screen: red commercial break (the programme is gone), blue double box (the programme shrunk beside an ad), amber ad read (advertising over the full-screen programme), purple paid programming. Unlabelled reviewed time is programme. Detectors are scored on commercial breaks.",
-    fusion: "The model's output: what it finds (the bars, coloured by kind like the labels: commercial breaks snapped to black-and-silent edges, and double boxes and ad reads from their own outputs below). The product of the input rows below. Scored on a model that never saw this recording.",
-    break: "Output: how likely each second is a commercial break (brighter is more likely), from every input: the picture, captions, black, silence and edges. Its runs, snapped to black-and-silent edges, are the commercial breaks on the fusion row.",
-    "double box": "Output: how likely each second is a double box (the programme shrunk beside an ad), from the picture alone averaged over ±5 s. Its runs show on the fusion row in blue. Weak until more double boxes are labelled.",
-    "ad read": "Output: how likely each second is an ad read (advertising over the full-screen programme), from the picture alone averaged over ±5 s. Its runs show on the fusion row in amber. Weak until more ad reads are labelled.",
-    picture: "Input: how much each second's picture looks like an ad, from the image model (MobileCLIP2) and a classifier trained on the labels. One picture a second; brighter is more ad-like.",
-    captions: "Input: captions on screen each second (filled), roll-up captions as live shows use them (taller), and a new cue starting (tick). Ads are captioned less, and pop on rather than roll up.",
-    black: "Input: how much of each second the picture was black.",
-    silence: "Input: how much of each second the sound was silent.",
-    edges: "Input: moments both black and silent, which networks put between ads and around breaks. Break edges snap to these.",
-    cuts: "Shot cuts: where one frame is unlike the one before, every frame checked (adbreak cuts). A cross-fade isn't one. Snapping (N) goes to them, and ↑ ↓ jump between them.",
-    "logo-detector": "For comparison, not an input: the first, non-ML detector (black-and-silent edges plus the network's corner logo).",
+    labels: ["On screen", "Your labels of what is on screen, one at a time: red commercial break (the programme is gone), blue double box (the programme shrunk beside an ad), amber ad read (advertising over the full-screen programme), pink bumper, brown credits, purple paid programming. Drag on empty space for a new one, drag an edge to move it. A dashed outline: Claude's, until you confirm it (C)."],
+    model: ["The model: on screen", "What the model finds on screen, coloured like the labels above it. Select one and press A to take it as a label. Scored on a model that has not seen this recording, once you have labelled it."],
+    game: ["Game", "Your marks in a game. Violet: the intermission (halftime, the break between periods). Green: a lead-in, from the end of the last play before a break to the break. They lie over the labels on screen, which are placed as usual. Drag on empty space for a new one: a lead-in if it ends where a commercial break starts, otherwise an intermission. P marks a lead-in from the playhead to the next break."],
+    "game-model": ["The model: game", "What the installed model finds, as a recorder would: intermissions (violet), and around the breaks what can be offered to skip, before one (green) and after one (grey-green). It may have learned from this recording, so it can look better here than on a new one. Select one and press A to take it as a mark."],
+    show: ["Show", "From the start of the recording to where the show ends and something else begins (the postgame show, the news, the next show). Drag its end, or press E at the playhead; ⇧E if the show was still on when the recording stopped. Dashed: not marked yet."],
+    cuts: ["Cuts and edges", "Grey: shot cuts, where one frame is unlike the one before. White: moments both black and silent, which networks put between ads and around breaks. Snapping (N) goes to them, and ↑ ↓ jump between them."],
+    break: ["break", "Output: how likely each second is a commercial break (brighter is more likely), from every input: the picture, captions, black, silence and edges. Its runs, snapped to black-and-silent edges, are the model's commercial breaks."],
+    "double box": ["double box", "Output: how likely each second is a double box (the programme shrunk beside an ad), from the picture alone averaged over ±5 s. Weak until more double boxes are labelled."],
+    "ad read": ["ad read", "Output: how likely each second is an ad read (advertising over the full-screen programme), from the picture alone averaged over ±5 s. Weak until more ad reads are labelled."],
+    picture: ["picture", "Input: how much each second's picture looks like an ad, from the image model (MobileCLIP2) and a classifier trained on the labels. One picture a second; brighter is more ad-like."],
+    captions: ["captions", "Input: captions on screen each second (filled), roll-up captions as live shows use them (taller), and a new cue starting (tick). Ads are captioned less, and pop on rather than roll up."],
+    black: ["black", "Input: how much of each second the picture was black."],
+    silence: ["silence", "Input: how much of each second the sound was silent."],
   };
-  // The comparison sources shown (the others in suggestions.json are superseded or duplicates).
-  const COMPARE = ["logo-detector"];
-  // The timeline's rows, top to bottom, each with its y and height: labels, the output, its inputs, comparisons.
+  // Whether the model's details (its outputs and inputs, each second) are shown: for looking into why, not to label.
+  let details = localStorage.getItem("adbreak.details") === "on";
+  function setDetails(on) { details = on; localStorage.setItem("adbreak.details", on ? "on" : "off"); env.render(); draw(); }
+  // The Game track's marks, and what the model finds of the same: intermissions first, so lead-ins are drawn over them.
+  function gameSpans() {
+    return Object.entries(LAYERS).flatMap(([layer, { name, rgb }]) => (S.labels[layer] || []).map((x, i) => ({ start: x.start, end: x.end, author: x.author, layer, i, name, rgb })));
+  }
+  function foundSpans() {
+    const f = S.found || {};
+    return [
+      ...(f.intermissions || []).map((x) => ({ ...x, layer: "intermissions", ...LAYERS.intermissions })),
+      ...(f.around || []).map((x) => (x.after ? { ...x, layer: null, name: "after a break", rgb: "132,150,146" } : { ...x, layer: "lead_ins", ...LAYERS.lead_ins })),
+    ];
+  }
+  // The timeline's rows, top to bottom, each with its y and height: the labels in three tracks, each over what the
+  // model finds of the same, the cuts, then the model's details when open. `gap`: space above.
   function rows() {
-    const r = [{ name: "labels", type: "spans", spans: S.labels.breaks, label: true, h: ROW }];
     const model = S.sources.find((x) => x.name === "model");
-    r.push({ group: "output" });
-    r.push({ name: "fusion", type: "output", spans: model ? model.breaks : [], source: model ? "model" : null, h: ROW });
-    // Its outputs, each second: commercial break, then the other kinds.
-    r.push({ name: "break", type: "heat", track: "probability", color: [229, 72, 77], h: 10 });
-    // The other kinds' outputs, when the model has them: their probability, each second.
-    for (const k of ["double_box", "ad_read", "bumper", "credits"]) if (S.tracks && S.tracks.kinds && S.tracks.kinds[k]) r.push({ name: KIND_NAME[k], type: "heat", kindTrack: k, color: KIND_RGB[k], h: 10 });
-    r.push({ group: "inputs" });
-    r.push({ name: "picture", type: "heat", track: "picture", color: [229, 72, 77], h: 14 });
-    r.push({ name: "captions", type: "captions", h: 14 });
-    r.push({ name: "black", type: "heat", track: "black", color: [200, 200, 210], h: 12 });
-    r.push({ name: "silence", type: "heat", track: "silent", color: [62, 99, 221], h: 12 });
-    r.push({ name: "edges", type: "ticks", h: 12 });
-    r.push({ name: "cuts", type: "ticks", track: "cuts", h: 12 });
-    const cmp = COMPARE.map((n) => S.sources.find((x) => x.name === n)).filter(Boolean);
-    if (cmp.length) r.push({ group: "for comparison" });
-    for (const x of cmp) r.push({ name: x.name, type: "spans", spans: x.breaks, source: x.name, h: 16, dim: true });
+    const r = [
+      { id: "labels", name: "On screen", type: "spans", track: "screen", label: true, spans: S.labels.breaks, h: ROW },
+      { id: "model", name: "model", type: "spans", spans: model ? model.breaks : [], source: model ? "model" : null, sub: true, h: 19 },
+      { id: "game", name: "Game", type: "spans", track: "game", spans: gameSpans(), h: ROW, gap: 8 },
+      { id: "game-model", name: "model", type: "spans", found: true, spans: foundSpans(), sub: true, h: 19 },
+      { id: "show", name: "Show", type: "show", track: "show", h: ROW, gap: 8 },
+      { id: "cuts", name: "cuts, edges", type: "cuts", h: 12, gap: 8 },
+      { id: "details", name: "", type: "toggle", h: 20, gap: 4 },
+    ];
+    if (details) {
+      // The outputs each second: commercial break, then the other kinds the model has.
+      r.push({ name: "break", type: "heat", track: null, data: "probability", color: [229, 72, 77], h: 10 });
+      for (const k of ["double_box", "ad_read", "bumper", "credits"]) if (S.tracks && S.tracks.kinds && S.tracks.kinds[k]) r.push({ name: KIND_NAME[k], type: "heat", kindTrack: k, color: KIND_RGB[k], h: 10 });
+      r.push({ name: "picture", type: "heat", data: "picture", color: [229, 72, 77], h: 14, gap: 8 });
+      r.push({ name: "captions", type: "captions", h: 14 });
+      r.push({ name: "black", type: "heat", data: "black", color: [200, 200, 210], h: 12 });
+      r.push({ name: "silence", type: "heat", data: "silent", color: [62, 99, 221], h: 12 });
+    }
     let y = TOP;
-    for (const row of r) { row.y = y; y += row.group ? 14 : row.h + 2; }
+    for (const row of r) { row.id = row.id || row.name; y += row.gap || 0; row.y = y; y += row.h + 2; }
     return r;
   }
   function clampView() {
@@ -151,23 +170,20 @@ export function createEngine(env) {
     const secs = (fn) => { for (let t = Math.max(0, Math.floor(vw[0])); t < Math.min(S.dur, vw[1]); t++) fn(t, g.x(t, vw)); };
     const T = S.tracks || {};
     for (const r of rows()) {
-      if (r.group) {
-        c.fillStyle = cssVar("var(--dim)"); c.globalAlpha = 0.7; c.font = "10px -apple-system, system-ui, sans-serif";
-        c.fillText(r.group.toUpperCase(), 6, r.y + 8); c.font = "12px -apple-system, system-ui, sans-serif"; c.globalAlpha = 1;
-        c.strokeStyle = cssVar("var(--line)"); c.beginPath(); c.moveTo(NAME, r.y + 8); c.lineTo(g.w - 6, r.y + 8); c.stroke();
-        continue;
-      }
+      if (r.type === "toggle") continue; // a button, which the app draws
       const y = r.y, mid = y + r.h / 2;
-      if (r.label || r.type === "output") { c.fillStyle = "rgba(255,255,255,0.05)"; c.fillRect(0, y - 1, g.w, r.h + 2); }
+      if (r.track) { c.fillStyle = "rgba(255,255,255,0.05)"; c.fillRect(0, y - 1, g.w, r.h + 2); }
       const stale = r.source && isStale(r.source);
-      c.fillStyle = r.dim ? cssVar("var(--dim)") : (r.label || r.type === "output" ? "#fff" : cssVar("var(--dim)"));
-      c.font = (r.label || r.type === "output" ? "600 " : "") + (r.h < 14 ? "11px" : "12px") + " -apple-system, system-ui, sans-serif";
-      c.fillText(r.name + (stale ? " ⚠︎" : ""), 6, mid); c.font = "12px -apple-system, system-ui, sans-serif";
-    
+      c.fillStyle = r.track ? "#fff" : cssVar("var(--dim)");
+      c.font = (r.track ? "600 12px" : "11px") + " -apple-system, system-ui, sans-serif";
+      c.fillText(r.name + (stale ? " ⚠︎" : ""), r.sub ? 18 : 6, mid); c.font = "12px -apple-system, system-ui, sans-serif";
+      // The rest stays right of the names.
+      c.save(); c.beginPath(); c.rect(NAME, 0, g.w - NAME, g.h); c.clip();
+
       if (r.type === "heat") {
-        const v = r.kindTrack ? T.kinds[r.kindTrack] : T[r.track], col = r.color;
-        if (v) secs((t, x) => { const a = (v[t] || 0) / 100; if (a > 0.02) { c.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`; c.fillRect(x, y + (r.type === "output" ? 1 : 0), Math.max(1, px), r.type === "output" ? 6 : r.h); } });
-        else if (r.type === "heat") { c.fillStyle = cssVar("var(--dim)"); c.fillText("run adbreak features / adbreak-ml evaluate", NAME + 6, mid); }
+        const v = r.kindTrack ? T.kinds[r.kindTrack] : T[r.data], col = r.color;
+        if (v) secs((t, x) => { const a = (v[t] || 0) / 100; if (a > 0.02) { c.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`; c.fillRect(x, y, Math.max(1, px), r.h); } });
+        else { c.fillStyle = cssVar("var(--dim)"); c.fillText("run adbreak features / adbreak-ml evaluate", NAME + 6, mid); }
       }
       if (r.type === "captions") {
         const vis = T.caption_visible, roll = T.caption_roll_up, nw = T.caption_new;
@@ -177,64 +193,45 @@ export function createEngine(env) {
         });
         else secs((t, x) => { if (S.covered[t]) { c.fillStyle = SOURCE_COLOR.captions; c.fillRect(x, y + 4, Math.max(1, px), r.h - 8); } });
       }
-      if (r.type === "ticks" && T[r.track || "edges"]) {
-        c.fillStyle = r.track === "cuts" ? "rgba(255,255,255,0.55)" : "#fff";
-        for (const e of T[r.track || "edges"]) if (e >= vw[0] && e <= vw[1]) c.fillRect(g.x(e, vw) - 0.5, y, r.track === "cuts" ? 1 : 1.5, r.h);
+      if (r.type === "cuts") for (const [list, colour, w, hh] of [[T.cuts, "rgba(255,255,255,0.35)", 1, r.h - 4], [T.edges, "#fff", 1.5, r.h]]) {
+        c.fillStyle = colour;
+        for (const e of list || []) if (e >= vw[0] && e <= vw[1]) c.fillRect(g.x(e, vw) - w / 2, y + r.h - hh, w, hh);
       }
+      if (r.type === "show") drawShow(c, g, vw, y, r.h);
       if (r.spans) r.spans.forEach((sp, j) => {
         if (sp.end < vw[0] || sp.start > vw[1]) return;
         const x0 = Math.max(NAME, g.x(sp.start, vw)), x1 = Math.min(g.w - 6, g.x(sp.end, vw));
-        const top = y + 3, hh = r.h - 6;
-        c.fillStyle = r.label || r.type === "output" ? cssVar(KIND_COLOR[sp.kind || "ad"]) : (SOURCE_COLOR[r.name] || "#888");
-        c.globalAlpha = r.label ? 0.9 : r.dim ? 0.4 : 0.75; c.fillRect(x0, top, Math.max(2, x1 - x0), hh); c.globalAlpha = 1;
-        if (r.label) {
+        const top = y + (r.track ? 3 : 2), hh = r.h - 2 * (top - y);
+        c.fillStyle = sp.rgb ? `rgb(${sp.rgb})` : cssVar(KIND_COLOR[sp.kind || "ad"]);
+        c.globalAlpha = r.track ? 0.9 : 0.65; c.fillRect(x0, top, Math.max(2, x1 - x0), hh); c.globalAlpha = 1;
+        if (r.track || r.sub) {
           // Labels that touch: a dark gap at the join, so two kinds side by side read as two labels.
-          if (j > 0 && Math.abs(r.spans[j - 1].end - sp.start) < 0.05 && x0 > NAME) { c.fillStyle = "#111114"; c.fillRect(x0 - 1, top, 2, hh); }
+          if (r.track && j > 0 && Math.abs(r.spans[j - 1].end - sp.start) < 0.05 && x0 > NAME) { c.fillStyle = "#111114"; c.fillRect(x0 - 1, top, 2, hh); }
           // Its kind written on it, where it fits (the selected one shows its kind with a menu caret instead).
-          const name = KIND_NAME[sp.kind || "ad"], tw = c.measureText(name).width;
-          if (!(sel && sel.label && sel.i === j) && x1 - x0 > tw + 12) {
-            c.fillStyle = "rgba(0,0,0,0.75)"; c.font = "11px -apple-system, system-ui, sans-serif";
+          const name = sp.name || KIND_NAME[sp.kind || "ad"], tw = c.measureText(name).width;
+          if (!(r.label && sel && sel.label && sel.i === j) && x1 - x0 > tw + 12) {
+            c.fillStyle = r.sub ? "rgba(255,255,255,0.85)" : "rgba(0,0,0,0.75)"; c.font = "11px -apple-system, system-ui, sans-serif";
             c.fillText(name, x0 + 6, top + hh / 2 + 0.5); c.font = "12px -apple-system, system-ui, sans-serif";
           }
         }
         // Claude's labels, until a person confirms or edits them: a dashed outline.
-        if (r.label && sp.author === "claude") { c.strokeStyle = "rgba(255,255,255,0.85)"; c.setLineDash([3, 3]); c.strokeRect(x0 + 0.5, top + 0.5, Math.max(2, x1 - x0) - 1, hh - 1); c.setLineDash([]); }
-        const isSel = sel && ((sel.label && r.label && sel.i === j) || (sel.source && sel.source === r.source && sel.i === j && !r.label));
+        if (r.track && sp.author === "claude") { c.strokeStyle = "rgba(255,255,255,0.85)"; c.setLineDash([3, 3]); c.strokeRect(x0 + 0.5, top + 0.5, Math.max(2, x1 - x0) - 1, hh - 1); c.setLineDash([]); }
+        const isSel = sel && ((sel.label && r.label && sel.i === j) || (sel.source && sel.source === r.source && sel.i === j) || (sel.layer && r.track === "game" && sel.layer === sp.layer && sel.i === sp.i) || (sel.found && r.found && sel.i === j));
         if (isSel) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0, top - 1, Math.max(2, x1 - x0), hh + 2); c.lineWidth = 1; }
       });
+      c.restore();
     }
     // A label being dragged out: its span on the labels row.
     if (newFrom !== null && newTo !== null && newTo !== newFrom) {
-      const lr = rows()[0], x0 = Math.max(NAME, g.x(Math.min(newFrom, newTo), vw)), x1 = Math.min(g.w - 6, g.x(Math.max(newFrom, newTo), vw));
-      c.globalAlpha = 0.55; c.fillStyle = cssVar(KIND_COLOR.ad); c.fillRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.globalAlpha = 1;
+      const lr = rows().find((r) => r.track === newTrack), x0 = Math.max(NAME, g.x(Math.min(newFrom, newTo), vw)), x1 = Math.min(g.w - 6, g.x(Math.max(newFrom, newTo), vw));
+      c.globalAlpha = 0.55; c.fillStyle = newTrack === "game" ? `rgb(${LAYERS[stretchLayer(newFrom, newTo)].rgb})` : cssVar(KIND_COLOR.ad); c.fillRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.globalAlpha = 1;
       c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.strokeRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.setLineDash([]);
     }
-    // Intermissions and lead-ins: a tint over the whole timeline, under which their breaks and other labels still show.
-    for (const { key, name, rgb } of LAYERS) for (const x of S.labels[key] || []) {
-      const x0 = Math.max(NAME, g.x(x.start, vw)), x1 = Math.min(g.w - 6, g.x(x.end, vw));
-      if (x1 <= x0) continue;
-      c.fillStyle = `rgba(${rgb},0.14)`; c.fillRect(x0, TOP, x1 - x0, g.h - TOP);
-      // Claude's, until a person confirms or changes it: dashed, as its other labels are.
-      c.strokeStyle = `rgba(${rgb},0.9)`; c.setLineDash(x.author === "claude" ? [3, 3] : []);
-      c.beginPath(); c.moveTo(x0 + 0.5, TOP); c.lineTo(x0 + 0.5, g.h); c.moveTo(x1 - 0.5, TOP); c.lineTo(x1 - 0.5, g.h); c.stroke(); c.setLineDash([]);
-      c.fillStyle = cssVar("var(--dim)"); c.font = "11px -apple-system, system-ui, sans-serif";
-      if (x1 - x0 > name.length * 7 + 12) c.fillText(name, x0 + 6, TOP + 10);
-      c.font = "12px -apple-system, system-ui, sans-serif";
-    }
-    // The show's end: a line, and what follows it dimmed; at the recording's own end, the show was still on.
+    // After the show, the tracks above it are dimmed: what is there isn't it.
     const end = S.labels.show_end;
-    if (end) {
-      const still = end.at >= S.dur - 0.5, x0 = g.x(end.at, vw), x = Math.max(NAME, x0), x1 = Math.min(g.w - 6, g.x(S.dur, vw));
-      if (!still && x1 > x) { c.fillStyle = "rgba(120,130,150,0.22)"; c.fillRect(x, TOP, x1 - x, g.h - TOP); }
-      if (x0 >= NAME && x0 <= g.w - 5) {
-        const X = Math.min(x0, g.w - 7);
-        c.strokeStyle = "rgba(255,214,102,0.95)"; c.lineWidth = 2; c.setLineDash(end.author === "claude" ? [3, 3] : []);
-        c.beginPath(); c.moveTo(X, TOP); c.lineTo(X, g.h); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
-        const text = still ? "still on" : "show ends", tw = text.length * 6 + 10;
-        c.fillStyle = "rgba(255,214,102,0.95)"; c.font = "11px -apple-system, system-ui, sans-serif";
-        c.fillText(text, still || X + tw > g.w ? X - tw : X + 6, g.h - 8);
-        c.font = "12px -apple-system, system-ui, sans-serif";
-      }
+    if (end && end.at < S.dur - 0.5) {
+      const x = Math.max(NAME, g.x(end.at, vw)), x1 = Math.min(g.w - 6, g.x(S.dur, vw)), show = rows().find((r) => r.track === "show");
+      if (x1 > x) { c.fillStyle = "rgba(17,17,20,0.5)"; c.fillRect(x, TOP, x1 - x, show.y - TOP - 4); }
     }
     // Excluded parts: hatched grey over the whole timeline, so it's clear nothing there counts.
     for (const x of S.labels.excluded || []) {
@@ -273,11 +270,31 @@ export function createEngine(env) {
     if (env.zoomEl) env.zoomEl.textContent = vspan >= S.dur - 0.5 ? "whole recording" : `showing ${fmt(vspan).replace(/\.\d$/, "")} · pinch or ⌥-scroll to zoom`;
   }
 
+  // The show's bar: from the recording's start to where the show ends; dashed until that is marked.
+  function drawShow(c, g, vw, y, h) {
+    const end = S.labels.show_end, still = end && end.at >= S.dur - 0.5;
+    const x0 = Math.max(NAME, g.x(0, vw)), xe = g.x(end ? end.at : S.dur, vw), x1 = Math.min(g.w - 6, xe);
+    c.font = "11px -apple-system, system-ui, sans-serif";
+    if (x1 > x0) {
+      if (end) { c.fillStyle = "rgba(255,214,102,0.32)"; c.fillRect(x0, y + 3, x1 - x0, h - 6); }
+      c.strokeStyle = end ? "rgba(255,214,102,0.9)" : "rgba(255,255,255,0.3)";
+      c.setLineDash(!end || end.author === "claude" ? [3, 3] : []); c.strokeRect(x0 + 0.5, y + 3.5, x1 - x0 - 1, h - 7); c.setLineDash([]);
+      const text = !end ? (xe <= g.w ? "where does the show end? drag this end, or press E" : "where does the show end? press E there") : still ? "still on when the recording stops" : `ends ${fmt(end.at).replace(/\.\d$/, "")}`;
+      const tw = c.measureText(text).width;
+      c.fillStyle = end ? "#fff" : cssVar("var(--dim)");
+      if (x1 - x0 > tw + 24) c.fillText(text, x1 - tw - 10, y + h / 2 + 0.5);
+    }
+    // The end's handle, when it is in view.
+    if (xe >= NAME && xe <= g.w) { c.fillStyle = end ? "rgb(255,214,102)" : "rgba(255,255,255,0.5)"; c.fillRect(Math.min(xe, g.w - 6) - 3, y + 1, 3, h - 2); }
+    if (sel && sel.layer === "show_end" && x1 > x0) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0, y + 2, x1 - x0, h - 4); c.lineWidth = 1; }
+    c.font = "12px -apple-system, system-ui, sans-serif";
+  }
+
   function hit(ev) {
     const g = geometry(), vw = view(), r = tl.getBoundingClientRect();
     const x = ev.clientX - r.left, y = ev.clientY - r.top;
     const t = Math.min(S.dur, Math.max(0, g.t(x, vw)));
-    const row = rows().find((r) => !r.group && y >= r.y && y < r.y + r.h + 2);
+    const row = rows().find((r) => y >= r.y && y < r.y + r.h + 2);
     const tol = 5 * (vw[1] - vw[0]) / (g.w - NAME);
     // The time ruler along the top: where stretches are chosen.
     return { t, x, row, tol, ruler: y < TOP };
@@ -288,19 +305,38 @@ export function createEngine(env) {
   // The label edge under the pointer, in the labels row: where two labels meet, the side the pointer is on picks
   // which (left: the earlier one's end; right: the later one's start).
   function edgeAt(h) {
-    if (!h.row || !h.row.label) return null;
+    if (!h.row || !h.row.track) return null;
+    if (h.row.track === "show") {
+      const at = S.labels.show_end ? S.labels.show_end.at : S.dur;
+      return Math.abs(h.t - at) < 1.5 * h.tol ? { layer: "show_end", i: 0, edge: "end" } : null;
+    }
     let best = null;
-    S.labels.breaks.forEach((b, i) => {
+    h.row.spans.forEach((b, i) => {
+      // On the Game track, where marks lie over each other: not one too narrow to see it move (zoom in for that), and
+      // the selected one's edges first.
+      if (b.layer && b.end - b.start < 3 * h.tol) return;
+      const chosen = b.layer && sel && sel.layer === b.layer && sel.i === b.i;
       for (const edge of ["start", "end"]) {
         const d = Math.abs(h.t - b[edge]);
         if (d >= h.tol) continue;
         const inside = edge === "start" ? h.t >= b.start : h.t <= b.end;
-        const score = d - (inside ? h.tol : 0);
-        if (!best || score < best.score) best = { i, edge, score };
+        const score = d - (inside ? h.tol : 0) - (chosen ? 2 * h.tol : 0);
+        if (!best || score < best.score) best = { layer: b.layer, i: b.layer ? b.i : i, edge, score };
       }
     });
     return best;
   }
+  // The selected mark on the Game or Show track.
+  function mark() { return !sel || !sel.layer ? null : sel.layer === "show_end" ? S.labels.show_end || null : (S.labels[sel.layer] || [])[sel.i] || null; }
+  // The Game track's mark under `t` (or within `tol`): a lead-in before the intermission it may lie over.
+  function gameAt(spans, t, tol = 0) {
+    for (let j = spans.length - 1; j >= 0; j--) if (spans[j].start <= t && t < spans[j].end) return j;
+    let best = -1, d = tol;
+    spans.forEach((x, j) => { const e = Math.min(Math.abs(t - x.start), Math.abs(t - x.end)); if (e < d) { d = e; best = j; } });
+    return best;
+  }
+  // A break's start moved: the lead-in that ran up to it still does.
+  function follow(from, to) { for (const x of S.labels.lead_ins || []) if (Math.abs(x.end - from) < 0.05 && to - x.start >= 0.5) x.end = to; }
   on(tl, "pointerdown", (ev) => {
     if (!S || ev.button !== 0) return;
     const h = hit(ev);
@@ -311,8 +347,12 @@ export function createEngine(env) {
       rangeFrom = snap(h.t); range = null; rangeMark = null; draw(); return;
     }
     const e = edgeAt(h);
+    if (e && e.layer) {
+      sel = { layer: e.layer, i: e.i }; drag = e.edge; dragMate = null; dragged = false;
+      resume = !v.paused; v.pause(); renderList(); return;
+    }
     if (e) {
-      sel = { label: true, i: e.i }; drag = e.edge;
+      sel = { label: true, i: e.i }; drag = e.edge; dragged = false;
       // A label touching this edge (back to back) moves with it, unless ⌥ is held.
       const b = S.labels.breaks[e.i];
       const m = ev.altKey ? -1 : S.labels.breaks.findIndex((x, j) => j !== e.i && Math.abs(e.edge === "start" ? x.end - b.start : x.start - b.end) < 0.05);
@@ -323,13 +363,19 @@ export function createEngine(env) {
     }
     if (h.row && h.row.label && !S.labels.breaks.some((b) => b.start <= h.t && h.t < b.end)) {
       // Empty space on the labels row: drag out a new label (a click just moves the playhead there).
-      newFrom = snap(h.t); newTo = newFrom; sel = null; resume = !v.paused; v.pause(); seek(newFrom); renderList(); return;
+      newTrack = "screen"; newFrom = snap(h.t); newTo = newFrom; sel = null; resume = !v.paused; v.pause(); seek(newFrom); renderList(); return;
+    }
+    if (h.row && h.row.track === "game" && gameAt(h.row.spans, h.t, h.tol / 2) < 0) {
+      // On the Game track: a lead-in or an intermission.
+      newTrack = "game"; newFrom = snap(h.t); newTo = newFrom; sel = null; resume = !v.paused; v.pause(); seek(newFrom); renderList(); return;
     }
     if (h.row && h.row.spans) {
-      const j = h.row.spans.findIndex((s) => s.start <= h.t && h.t < s.end);
-      if (j >= 0) sel = h.row.label ? { label: true, i: j } : { source: h.row.source, i: j };
+      const game = h.row.track === "game" || h.row.found;
+      const j = game ? gameAt(h.row.spans, h.t, h.tol / 2) : h.row.spans.findIndex((s) => s.start <= h.t && h.t < s.end);
+      if (j >= 0) sel = h.row.label ? { label: true, i: j } : h.row.found ? { found: true, i: j } : game ? { layer: h.row.spans[j].layer, i: h.row.spans[j].i } : { source: h.row.source, i: j };
       else if (h.row.label) sel = null;
     }
+    if (h.row && h.row.track === "show") sel = S.labels.show_end ? { layer: "show_end", i: 0 } : null;
     scrubbing = true; resume = !v.paused; v.pause();
     seek(snap(h.t)); renderList();
   });
@@ -341,13 +387,26 @@ export function createEngine(env) {
     if (rangeFrom !== null) {
       const u = snap(h.t);
       range = { a: Math.min(rangeFrom, u), b: Math.max(rangeFrom, u) };
+    } else if (newFrom !== null && newTrack === "game") {
+      newTo = snap(h.t); seek(newTo, true);
     } else if (newFrom !== null) {
       // Not across another label: stop at the nearest one on either side.
       const prev = S.labels.breaks.filter((b) => b.end <= newFrom + 1e-6).reduce((m, b) => Math.max(m, b.end), 0);
       const next = S.labels.breaks.filter((b) => b.start >= newFrom - 1e-6).reduce((m, b) => Math.min(m, b.start), S.dur);
       newTo = Math.max(prev, Math.min(next, snap(h.t)));
       seek(newTo, true);
+    } else if (drag && sel && sel.layer === "show_end") {
+      S.labels.show_end = { at: Math.max(1, Math.min(S.dur, snap(h.t))), author: "human" }; dragged = true;
+      seek(S.labels.show_end.at, true);
+    } else if (drag && sel && sel.layer) {
+      // Stay a stretch, and stop at the neighbours of the same kind.
+      const x = mark(), others = S.labels[sel.layer].filter((o) => o !== x), u = snap(h.t);
+      if (drag === "start") x.start = Math.max(others.filter((o) => o.end <= x.start + 1e-6).reduce((m, o) => Math.max(m, o.end), 0), Math.min(u, x.end - 0.5));
+      else x.end = Math.min(others.filter((o) => o.start >= x.end - 1e-6).reduce((m, o) => Math.min(m, o.start), S.dur), Math.max(u, x.start + 0.5));
+      x.author = "human"; dragged = true;
+      seek(x[drag], true);
     } else if (drag && sel) {
+      dragged = true;
       // Stay a break, and stop at the neighbouring labels.
       const b = S.labels.breaks[sel.i], mate = dragMate;
       const others = S.labels.breaks.filter((x, j) => j !== sel.i && x !== mate);
@@ -355,10 +414,12 @@ export function createEngine(env) {
       const next = others.filter((x) => x.start >= b.end - 1e-6).reduce((m, x) => Math.min(m, x.start), S.dur);
       // Snapped, but not to the label's own edges or its mate's (they're moving with it).
       const u = snap(h.t, b) === (mate && (drag === "start" ? mate.end : mate.start)) ? h.t : snap(h.t, b);
+      const was = b.start;
       if (drag === "start") {
         // With a label ending here, the shared edge moves both, keeping each at least 0.1 s.
         b.start = mate ? Math.max(mate.start + 0.1, Math.min(u, b.end - 0.1)) : Math.max(prev, Math.min(u, b.end - 0.1));
         if (mate) mate.end = b.start;
+        follow(was, b.start);
       } else {
         b.end = mate ? Math.min(mate.end - 0.1, Math.max(u, b.start + 0.1)) : Math.min(next, Math.max(u, b.start + 0.1));
         if (mate) mate.start = b.end;
@@ -373,7 +434,7 @@ export function createEngine(env) {
     if (newFrom !== null) {
       const a = Math.min(newFrom, newTo), e = Math.max(newFrom, newTo);
       newFrom = null; newTo = null;
-      if (e - a >= 0.5) addBreak(a, e);
+      if (e - a >= 0.5) { if (newTrack === "game") addStretch(a, e); else addBreak(a, e); }
       else draw();
       if (resume) v.play();
     }
@@ -382,7 +443,12 @@ export function createEngine(env) {
       if (!range || range.b - range.a < 0.5) { range = null; seek(from); draw(); }
       else { status(`${fmt(range.a)}–${fmt(range.b)} chosen: X exclude (bad quality) · ⌫ include again · Esc cancel`); draw(); }
     }
-    if (drag) { drag = null; dragMate = null; seek(v.currentTime); changed(); if (resume) v.play(); }
+    if (drag) {
+      drag = null; dragMate = null; seek(v.currentTime);
+      // A press on an edge without moving it only selects (the show's end, not marked yet, stays so).
+      if (dragged) changed(); else { if (sel && sel.layer && !mark()) sel = null; renderList(); draw(); }
+      if (resume) v.play();
+    }
     if (scrubbing) { scrubbing = false; seek(v.currentTime); if (resume) v.play(); }
   }
   on(tl, "pointerup", endPointer);
@@ -401,7 +467,7 @@ export function createEngine(env) {
     // kind, and K, right-click or the panel change it.
     if (x1 - x0 < w + 2 * clear) { env.kindTag(null); return; }
     // top: the label bar's centre line (the app centres the tag on it).
-    env.kindTag({ left: x0 + clear, top: TOP + ROW / 2, text, i: sel.i });
+    env.kindTag({ left: x0 + clear, top: rows()[0].y + ROW / 2, text, i: sel.i });
   }
   // Splits label `i` at `t` into two of the same kind and selects the second half (to change its kind, say).
   function splitBreak(i, t) {
@@ -439,19 +505,6 @@ export function createEngine(env) {
     }
     const hereEx = ex.find((e) => e.start <= at && at < e.end);
     const items = [];
-    for (const { key, name, how } of LAYERS) {
-      const all = S.labels[key] || [], x = all.find((e) => e.start <= at && at < e.end);
-      if (!x) continue;
-      const span = `${fmt(x.start)}–${fmt(x.end)}`;
-      if (x.author === "claude") items.push({ label: `Confirm this ${name} (${span})`, onClick: () => { x.author = "human"; changed(); } });
-      if (how) items.push({ label: how, onClick: () => { range = { a: x.start, b: x.end }; rangeMark = null; draw(); } });
-      // The last one removed: nobody has looked, rather than that there are none.
-      items.push({ label: `Remove this ${name} (${span})`, onClick: () => { const left = all.filter((e) => e !== x); S.labels[key] = left.length ? left : undefined; changed(); } });
-    }
-    const end = S.labels.show_end;
-    if (end && end.author === "claude") items.push({ label: `Confirm where the show ends (${fmt(end.at)})`, onClick: () => { end.author = "human"; changed(); } });
-    if (end) items.push({ label: "Remove where the show ends", onClick: () => markShowEnd(null) });
-    else items.push({ label: `The show ends at the playhead (${fmt(t)})`, shortcut: "E", onClick: () => markShowEnd(t) });
     if (hereEx) items.push({ label: `Remove this exclusion (${fmt(hereEx.start)}–${fmt(hereEx.end)})`, onClick: () => set(ex.filter((e) => e !== hereEx)) });
     items.push(
       { label: `Exclude everything before ${fmt(t)}`, onClick: () => set([...ex.filter((e) => e.start >= t), { start: 0, end: t }].sort((a, b) => a.start - b.start)) },
@@ -460,11 +513,40 @@ export function createEngine(env) {
     if (ex.length) items.push({ label: "Clear exclusions", onClick: () => set([]) });
     return items;
   }
+  // The Show track's menu.
+  function showMenu(at) {
+    const t = v.currentTime || 0, end = S.labels.show_end;
+    return [
+      { label: `The show ends here (${fmt(at)})`, onClick: () => markShowEnd(at) },
+      { label: `The show ends at the playhead (${fmt(t)})`, shortcut: "E", onClick: () => markShowEnd(t) },
+      { label: "It was still on when the recording stopped", shortcut: "⇧E", onClick: () => markShowEnd(S.dur) },
+      ...(end && end.author === "claude" ? [{ label: "Confirm where the show ends", shortcut: "C", onClick: () => { end.author = "human"; changed(); } }] : []),
+      ...(end ? [{ label: "Remove the mark", variant: "destructive", onClick: () => markShowEnd(null) }] : []),
+    ];
+  }
   // The menu for a right-click over the timeline, or null for none: a label's (selecting it), or the time ruler's.
   function menuAt(ev) {
     if (!S) return null;
     const h = hit(ev);
     if (h.ruler) return excludeMenu(h.t);
+    if (h.row && h.row.track === "show") return showMenu(h.t);
+    if (h.row && (h.row.track === "game" || h.row.found)) {
+      const j = gameAt(h.row.spans, h.t, h.tol / 2), x = h.row.spans[j];
+      if (!x) return null;
+      sel = h.row.found ? { found: true, i: j } : { layer: x.layer, i: x.i }; renderList(); draw();
+      const span = `${fmt(x.start)}–${fmt(x.end)}`;
+      if (h.row.found) return x.layer ? [{ label: `Mark ${span} as ${x.layer === "intermissions" ? "the intermission" : "a lead-in"}`, shortcut: "A", onClick: acceptFound }] : null;
+      return [
+        ...(x.author === "claude" ? [{ label: `Confirm this ${x.name} (${span})`, shortcut: "C", onClick: () => { mark().author = "human"; changed(); } }] : []),
+        { label: `Delete this ${x.name}`, variant: "destructive", shortcut: "⌫", onClick: removeMark },
+      ];
+    }
+    if (h.row && h.row.source) {
+      const j = h.row.spans.findIndex((b) => b.start <= h.t && h.t < b.end);
+      if (j < 0) return null;
+      sel = { source: h.row.source, i: j }; renderList(); draw();
+      return [{ label: `Label it: ${KIND_NAME[h.row.spans[j].kind || "ad"]}`, shortcut: "A", onClick: () => key("a") }];
+    }
     if (!h.row || !h.row.label) return null;
     const j = S.labels.breaks.findIndex((b) => b.start <= h.t && h.t < b.end);
     if (j < 0) return null;
@@ -637,16 +719,49 @@ export function createEngine(env) {
   function markIntermission() {
     if (!range) return;
     const { a, b } = range;
-    S.labels.intermissions = [...(S.labels.intermissions || []).filter((x) => x.end <= a || x.start >= b), { start: a, end: b, author: "human" }].sort((p, q) => p.start - q.start);
-    status(`${fmt(a)}–${fmt(b)}: intermission`);
-    range = null; rangeMark = null; changed();
+    range = null; rangeMark = null; addMark("intermissions", a, b);
   }
   // The plays are over at `t`: the lead-in to the next break starts there, in place of any it overlaps.
   function markLeadIn(t) {
-    const next = S.labels.breaks.find((x) => x.end > t && ["ad", "double_box"].includes(x.kind || "ad"));
+    const next = S.labels.breaks.find((x) => x.end > t && BREAKS.includes(x.kind || "ad"));
     if (!next || next.start <= t + 0.5) return status(next ? "a break is on: go to where the last play before it is over" : "no break after this", true);
-    S.labels.lead_ins = [...(S.labels.lead_ins || []).filter((x) => x.end <= t || x.start >= next.start), { start: t, end: next.start, author: "human" }].sort((p, q) => p.start - q.start);
-    status(`${fmt(t)}–${fmt(next.start)}: lead-in`); changed();
+    addMark("lead_ins", t, next.start);
+  }
+  // A mark on the Game track, in place of any of its kind it overlaps, selected.
+  function addMark(layer, start, end) {
+    const x = { start, end, author: "human" };
+    S.labels[layer] = [...(S.labels[layer] || []).filter((o) => o.end <= start || o.start >= end), x].sort((p, q) => p.start - q.start);
+    sel = { layer, i: S.labels[layer].indexOf(x) }; changed();
+    status(`${fmt(start)}–${fmt(end)}: ${LAYERS[layer].name}`);
+  }
+  // The labelled commercial break (or double box) starting within `tol` seconds of `t`.
+  function breakStart(t, tol) {
+    const d = (x) => Math.abs(x.start - t), near = S.labels.breaks.filter((x) => BREAKS.includes(x.kind || "ad") && d(x) <= tol).sort((a, b) => d(a) - d(b));
+    return near.length ? near[0].start : null;
+  }
+  // A stretch dragged out on the Game track: up to a break's start it is a lead-in, otherwise an intermission.
+  function stretchLayer(a, b) { return breakStart(Math.max(a, b), Math.max(1, vspan / 400)) === null ? "intermissions" : "lead_ins"; }
+  function addStretch(a, b) {
+    if (stretchLayer(a, b) === "lead_ins") {
+      const at = breakStart(b, Math.max(1, vspan / 400));
+      if (at - a >= 0.5) return addMark("lead_ins", a, at);
+    }
+    if (b - a < 60) { draw(); return status("a lead-in ends where a commercial break starts; an intermission is at least a minute long", true); }
+    addMark("intermissions", a, b);
+  }
+  // Takes the selected thing the model found on the Game track as a mark: a lead-in up to the labelled break there.
+  function acceptFound() {
+    const x = foundSpans()[sel.i];
+    if (!x) return;
+    if (!x.layer) return status("what follows a break is labelled on screen: a bumper (4), an ad read (3)…", true);
+    const end = x.layer === "lead_ins" ? breakStart(x.end, 10) ?? x.end : x.end;
+    if (end - x.start >= 0.5) addMark(x.layer, x.start, end);
+  }
+  // The selected mark, gone. The last of its kind removed: nobody has looked, rather than that there are none.
+  function removeMark() {
+    if (sel.layer === "show_end") { sel = null; return markShowEnd(null); }
+    const left = S.labels[sel.layer].filter((_, i) => i !== sel.i);
+    S.labels[sel.layer] = left.length ? left : undefined; sel = null; changed();
   }
   // The show is over at `t` (the recording's end: it was still on when the recording stopped); null: not marked.
   function markShowEnd(t) {
@@ -699,16 +814,22 @@ export function createEngine(env) {
         if (pending !== null && pending.edge !== edge) { const p = pending.t; pending = null; addBreak(Math.min(p, t), Math.max(p, t)); break; }
         // With a break selected, move its edge here, if that leaves it a break (start before end, no overlap);
         // otherwise (e.g. [ at or after the selected break's end) start marking a new break here.
+        const m = sel && LAYERS[sel.layer] ? mark() : null;
+        if (m && pending === null) {
+          const [a2, b2] = edge === "start" ? [t, m.end] : [m.start, t];
+          if (b2 - a2 >= 0.5 && !S.labels[sel.layer].some((x) => x !== m && a2 < x.end && x.start < b2)) { m[edge] = t; m.author = "human"; changed(); break; }
+        }
         if (b && pending === null) {
           const [a2, b2] = edge === "start" ? [t, b.end] : [b.start, t];
-          if (a2 < b2 && !overlaps(a2, b2, sel.i)) { b[edge] = t; changed(); break; }
+          if (a2 < b2 && !overlaps(a2, b2, sel.i)) { if (edge === "start") follow(b.start, t); b[edge] = t; changed(); break; }
         }
         pending = { edge, t }; sel = null; renderList();
         status(`new label ${edge}s at ${fmt(t)}: press ${edge === "start" ? "O" : "I"} at its ${edge === "start" ? "end" : "start"}`); draw();
         break;
       }
       case "a": case "A":
-        if (sel && sel.source) {
+        if (sel && sel.found) acceptFound();
+        else if (sel && sel.source) {
           // The suggestion's own kind (the model's double boxes, ad reads, credits…); one without a kind, as the logo detector's,
           // is a commercial break.
           const s = S.sources.find((x) => x.name === sel.source).breaks[sel.i];
@@ -722,6 +843,17 @@ export function createEngine(env) {
         if (b) splitBreak(sel.i, t); else status("select a label to split", true);
         break;
       case "c": case "C": {
+        if (mark()) {
+          // On the Game track: confirm this mark, then the next of Claude's there.
+          const x = mark(), at = x.start;
+          if (x.author === "claude") { x.author = "human"; changed(); }
+          if (sel.layer === "show_end") { status("where the show ends: checked"); break; }
+          const left = gameSpans().filter((o) => o.author === "claude").sort((p, q) => p.start - q.start), next = left.find((o) => o.start > at);
+          if (!next) { status(left.length ? `no more of Claude's marks after here (${left.length} earlier)` : "every mark on the Game track is checked"); break; }
+          sel = { layer: next.layer, i: next.i }; focusSpan(next.start, next.end); seek(Math.max(0, next.start - 3));
+          status(`Claude's ${next.name}: C confirms it, or edit it (${left.length} to check)`); renderList(); draw();
+          break;
+        }
         // Claude's labels: confirm the selected one as right (it becomes yours), then go to the next one to check.
         if (b && b.author === "claude") { b.author = "human"; changed(); }
         const from = b ? b.end : t, i = S.labels.breaks.findIndex((x) => x.author === "claude" && x.start >= from - 0.05);
@@ -742,6 +874,7 @@ export function createEngine(env) {
         break;
       case "Backspace": case "Delete":
         if (b) { S.labels.breaks.splice(sel.i, 1); sel = null; changed(); }
+        else if (mark()) removeMark();
         else if (range) applyRange("included");
         break;
       case "x": case "X":
@@ -755,6 +888,7 @@ export function createEngine(env) {
       case "p": case "P": markLeadIn(t); break;
       case "e": case "E": markShowEnd(shift ? S.dur : t); break;
       case "n": case "N": setSnapping(!snapping); break;
+      case "d": case "D": setDetails(!details); break;
       // Next and previous edit (a cut, an edge, a label's or a source's edge), as in Final Cut Pro.
       case "ArrowDown": { const e = edges().find((x) => x > t + 0.05); if (e !== undefined) seek(e); break; }
       case "ArrowUp": { const e = edges().reverse().find((x) => x < t - 0.05); if (e !== undefined) seek(e); break; }
@@ -827,16 +961,17 @@ export function createEngine(env) {
     await attach(`/files/${id}/index.m3u8`);
     loadCaptions(id);
     api(`/api/recordings/${id}/inputs`).then((t) => { S.tracks = t; draw(); env.render(); }).catch(() => {});
+    api(`/api/recordings/${id}/found`).then((f) => { if (S.id === id) { S.found = f; draw(); } }).catch(() => {});
     status(sources.length ? "" : `no suggestions yet: run  adbreak suggest ${id}`);
     renderList(); draw();
   }
 
   // ---- what a row is, for its info popover ----
   function info(name) {
-    const key = name === "fusion" ? "model" : name;
-    const src = S.sources.find((s) => s.name === key), sc = S.scores && S.scores[key];
-    const out = { title: name, text: ROW_INFO[name] || "A source of suggested breaks.", details: [], warning: null, score: null };
-    if (name === "labels") out.details.push(`${S.labels.breaks.length} breaks${S.labels.notes ? " · " + S.labels.notes : ""}`);
+    const src = S.sources.find((s) => s.name === name), sc = S.scores && S.scores[name], [title, text] = ROW_INFO[name] || [name, "An output of the model, each second."];
+    const key = name, out = { title, text, details: [], warning: null, score: null };
+    if (name === "labels") out.details.push(`${S.labels.breaks.length} labels${S.labels.notes ? " · " + S.labels.notes : ""}`);
+    if (name === "game") out.details.push(`${(S.labels.intermissions || []).length} intermissions · ${(S.labels.lead_ins || []).length} lead-ins`);
     if (src && isStale(key)) out.warning = "Stale: trained before the labels last changed. Run uv run adbreak-ml evaluate in ml/ to retrain.";
     else if (src && !src.trained_on && key === "model") out.warning = "Trained before training was tracked: treat as stale.";
     if (src) {
@@ -854,7 +989,9 @@ export function createEngine(env) {
     draw: () => draw(),
     state: () => S,
     selection: () => sel,
-    rows: () => (S ? rows().filter((r) => !r.group).map((r) => ({ name: r.name, y: r.y, h: r.h, stale: !!(r.source && isStale(r.source)) })) : []),
+    rows: () => (S ? rows().map((r) => ({ id: r.id, name: r.name, y: r.y, h: r.h, toggle: r.type === "toggle", stale: !!(r.source && isStale(r.source)) })) : []),
+    details: () => details,
+    setDetails,
     info,
     menuAt,
     snapping: () => snapping,

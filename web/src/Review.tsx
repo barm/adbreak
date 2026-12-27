@@ -135,11 +135,17 @@ export function Review({ id }: { id: string }) {
             />
           </Stack>
         )}
-        {engine && rows.map((r) => (
-          <Stack key={r.name} style={{ ...styles.overlay, left: NAME - 24, top: r.y + r.h / 2 - 11 }}>
-            <InfoButton engine={engine} name={r.name} />
-          </Stack>
-        ))}
+        {engine && rows.map((r) =>
+          r.toggle ? (
+            <Stack key={r.id} style={{ ...styles.overlay, left: 0, top: r.y + r.h / 2, transform: "translateY(-50%)" }}>
+              <Button label={`${engine.details() ? "▾" : "▸"} Model details`} size="sm" variant="ghost" tooltip="What the model computes each second, and from what (D)" onClick={() => engine.setDetails(!engine.details())} />
+            </Stack>
+          ) : (
+            <Stack key={r.id} style={{ ...styles.overlay, left: NAME - 24, top: r.y + r.h / 2 - 11 }}>
+              <InfoButton engine={engine} name={r.id} />
+            </Stack>
+          ),
+        )}
       </Stack>
     </ContextMenu>
   );
