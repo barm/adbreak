@@ -24,6 +24,7 @@ export const HELP: [string, string][] = [
   ["X", "exclude the chosen stretch: bad quality, never scored or trained on"],
   ["H", "the chosen stretch is the intermission (halftime, the break between periods), in place of any it overlaps"],
   ["P", "a game's plays are over here: from here to the next break is its lead-in (replays, the crowd, the network's graphic)"],
+  ["E", "the show ends here: what follows is something else (the postgame show, the news, the next show); ⇧E: it was still on when the recording stopped"],
   ["- =", "zoom the timeline out, in"],
   ["⌘Z ⌘⇧Z", "undo, redo"],
   ["\\", "hide or show this panel"],

@@ -221,6 +221,21 @@ export function createEngine(env) {
       if (x1 - x0 > name.length * 7 + 12) c.fillText(name, x0 + 6, TOP + 10);
       c.font = "12px -apple-system, system-ui, sans-serif";
     }
+    // The show's end: a line, and what follows it dimmed; at the recording's own end, the show was still on.
+    const end = S.labels.show_end;
+    if (end) {
+      const still = end.at >= S.dur - 0.5, x0 = g.x(end.at, vw), x = Math.max(NAME, x0), x1 = Math.min(g.w - 6, g.x(S.dur, vw));
+      if (!still && x1 > x) { c.fillStyle = "rgba(120,130,150,0.22)"; c.fillRect(x, TOP, x1 - x, g.h - TOP); }
+      if (x0 >= NAME && x0 <= g.w - 5) {
+        const X = Math.min(x0, g.w - 7);
+        c.strokeStyle = "rgba(255,214,102,0.95)"; c.lineWidth = 2; c.setLineDash(end.author === "claude" ? [3, 3] : []);
+        c.beginPath(); c.moveTo(X, TOP); c.lineTo(X, g.h); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
+        const text = still ? "still on" : "show ends", tw = text.length * 6 + 10;
+        c.fillStyle = "rgba(255,214,102,0.95)"; c.font = "11px -apple-system, system-ui, sans-serif";
+        c.fillText(text, still || X + tw > g.w ? X - tw : X + 6, g.h - 8);
+        c.font = "12px -apple-system, system-ui, sans-serif";
+      }
+    }
     // Excluded parts: hatched grey over the whole timeline, so it's clear nothing there counts.
     for (const x of S.labels.excluded || []) {
       const x0 = Math.max(NAME, g.x(x.start, vw)), x1 = Math.min(g.w - 6, g.x(x.end, vw));
@@ -433,6 +448,10 @@ export function createEngine(env) {
       // The last one removed: nobody has looked, rather than that there are none.
       items.push({ label: `Remove this ${name} (${span})`, onClick: () => { const left = all.filter((e) => e !== x); S.labels[key] = left.length ? left : undefined; changed(); } });
     }
+    const end = S.labels.show_end;
+    if (end && end.author === "claude") items.push({ label: `Confirm where the show ends (${fmt(end.at)})`, onClick: () => { end.author = "human"; changed(); } });
+    if (end) items.push({ label: "Remove where the show ends", onClick: () => markShowEnd(null) });
+    else items.push({ label: `The show ends at the playhead (${fmt(t)})`, shortcut: "E", onClick: () => markShowEnd(t) });
     if (hereEx) items.push({ label: `Remove this exclusion (${fmt(hereEx.start)}–${fmt(hereEx.end)})`, onClick: () => set(ex.filter((e) => e !== hereEx)) });
     items.push(
       { label: `Exclude everything before ${fmt(t)}`, onClick: () => set([...ex.filter((e) => e.start >= t), { start: 0, end: t }].sort((a, b) => a.start - b.start)) },
@@ -508,6 +527,7 @@ export function createEngine(env) {
   function edges() {
     const e = [];
     for (const r of rows()) for (const s of r.spans || []) e.push(s.start, s.end);
+    if (S.labels.show_end) e.push(S.labels.show_end.at);
     for (const x of (S.tracks && S.tracks.edges) || []) e.push(x);
     for (const x of (S.tracks && S.tracks.cuts) || []) e.push(x);
     return e.sort((a, b) => a - b);
@@ -531,13 +551,13 @@ export function createEngine(env) {
   }
   // Undo: the labels (breaks and reviewed parts) after each change, to step back and forth through.
   let undoStack = [], redoStack = [];
-  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, lead_ins: S.labels.lead_ins, labelled_kinds: S.labels.labelled_kinds || [] }); }
+  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, lead_ins: S.labels.lead_ins, show_end: S.labels.show_end, labelled_kinds: S.labels.labelled_kinds || [] }); }
   function undo(redo) {
     const from = redo ? redoStack : undoStack, to = redo ? undoStack : redoStack;
     if (!from.length) return status(redo ? "nothing to redo" : "nothing to undo");
     to.push(snapshot());
     const s = JSON.parse(from.pop());
-    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.lead_ins = s.lead_ins; S.labels.labelled_kinds = s.labelled_kinds;
+    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.lead_ins = s.lead_ins; S.labels.show_end = s.show_end; S.labels.labelled_kinds = s.labelled_kinds;
     sel = null; pending = null; closeMenu();
     last = snapshot();
     renderList(); draw();
@@ -627,6 +647,12 @@ export function createEngine(env) {
     if (!next || next.start <= t + 0.5) return status(next ? "a break is on: go to where the last play before it is over" : "no break after this", true);
     S.labels.lead_ins = [...(S.labels.lead_ins || []).filter((x) => x.end <= t || x.start >= next.start), { start: t, end: next.start, author: "human" }].sort((p, q) => p.start - q.start);
     status(`${fmt(t)}–${fmt(next.start)}: lead-in`); changed();
+  }
+  // The show is over at `t` (the recording's end: it was still on when the recording stopped); null: not marked.
+  function markShowEnd(t) {
+    if (t !== null && t < 1) return status("go to where the show ends first", true);
+    S.labels.show_end = t === null ? undefined : { at: Math.min(t, S.dur), author: "human" };
+    status(t === null ? "where the show ends: not marked" : t >= S.dur - 0.5 ? "still on when the recording stops" : `${fmt(t)}: the show ends`); changed();
   }
   // Ready for training: the whole recording counts (less what is excluded), or none of it does. Stored as the
   // reviewed parts, which scoring and training read.
@@ -727,6 +753,7 @@ export function createEngine(env) {
         else status("mark a stretch with [ and ] (or drag along the time ruler) to make it the intermission", true);
         break;
       case "p": case "P": markLeadIn(t); break;
+      case "e": case "E": markShowEnd(shift ? S.dur : t); break;
       case "n": case "N": setSnapping(!snapping); break;
       // Next and previous edit (a cut, an edge, a label's or a source's edge), as in Final Cut Pro.
       case "ArrowDown": { const e = edges().find((x) => x > t + 0.05); if (e !== undefined) seek(e); break; }
@@ -850,6 +877,9 @@ export function createEngine(env) {
       if (!on && S.labels.breaks.some((b) => b.kind === k)) status(`${KIND_NAME[k]} labels remain; they'll switch it back on`, true);
       changed();
     },
+    /** Where the show ends: the playhead, the recording's end (still on when it stopped), or not marked. */
+    markShowEnd: (where) => markShowEnd(where === "playhead" ? v.currentTime || 0 : where === "still on" ? S.dur : null),
+    seekShowEnd: () => { if (S.labels.show_end) seek(S.labels.show_end.at); },
     /** Not a game: nothing in it is live play (an empty list of intermissions, against none at all: nobody has looked). */
     notAGame: () => !!S && !!S.labels.intermissions && !S.labels.intermissions.length,
     setNotAGame(on) { S.labels.intermissions = on ? [] : undefined; changed(); },

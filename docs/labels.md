@@ -106,6 +106,20 @@ it is labelled as usual, and the rest of it stays programme. A player can offer 
 - A break with no play before it has none: before the game, during the intermission, after the final whistle.
 - Label every break of the game, or none: a break without one, in a game that has others, says the show runs up to it.
 
+## Where the show ends
+
+A recording that keeps going after its show teaches where shows end, so that a recorder can keep recording while one is
+still on. One mark per recording: go to where the show gives way to something else and press **E**.
+
+- A game ends when its broadcast does, not at the final whistle: the handshakes, the interviews on the field and the
+  announcers' sign-off are still the show. The postgame show from the studio, the news, the next game or the next show
+  are not.
+- Commercials between the show and what follows are not the show either: the mark goes at their start. When the show
+  comes back after them, even only to say goodbye, it ends after that.
+- The recording stopped while the show was still on: **⇧E** says so (the mark is then the recording's own end). Such a
+  recording teaches what a show that hasn't ended looks like at its scheduled end.
+- It needs nothing else: a recording can have this mark with none of its breaks labelled.
+
 ## How each kind is used
 
 | Kind | Break score (`adbreak eval`) | Model |
@@ -122,7 +136,7 @@ so they are weak until more are labelled; every labelled one helps.
 
 ## Who placed a label
 
-Each label, intermissions and lead-ins too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
+Each label, intermissions, lead-ins and the show's end too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
 and the sources). The labelling page makes every label it adds, moves, splits or re-kinds a person's, and accepting a
 suggestion is a person's choice too. Claude's labels show with a dashed outline until a person confirms them (**C**,
 which then goes on to the next one to check) or edits them. Labels saved before authors were recorded have none.
@@ -138,11 +152,13 @@ which then goes on to the next one to check) or edits them. Labels saved before 
     { "start": 1003.1, "end": 1021.0, "kind": "ad_read", "author": "claude" }
   ],
   "intermissions": [{ "start": 5391.0, "end": 6229.0, "author": "claude" }],
-  "lead_ins": [{ "start": 789.6, "end": 812.4, "author": "claude" }]
+  "lead_ins": [{ "start": 789.6, "end": 812.4, "author": "claude" }],
+  "show_end": { "at": 11204.5, "author": "human" }
 }
 ```
 
 `intermissions` is absent until someone has looked, and an empty list for a show that is not a game. `lead_ins` is
-absent until someone has looked at every break.
+absent until someone has looked at every break. `show_end` is absent until someone has looked; at the recording's
+duration, the show was still on when the recording stopped.
 
 Times are seconds from the start of the recording's media.

@@ -142,6 +142,14 @@ pub struct Stretch {
     pub author: Author,
 }
 
+/// Where the show is over ([`Labels::show_end`]).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ShowEnd {
+    pub at: f64,
+    #[serde(default, skip_serializing_if = "Author::is_unknown")]
+    pub author: Author,
+}
+
 impl From<Span> for Break {
     /// A commercial break over `s`.
     fn from(s: Span) -> Self {
@@ -219,6 +227,11 @@ pub struct Labels {
     /// Absent until someone has looked at every break.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lead_ins: Option<Vec<Stretch>>,
+    /// Where the show the recording is of is over, and something else (the postgame show, the news, the next show or
+    /// the commercials before it) begins. The recording's own end: the show was still on when it stopped. Absent until
+    /// someone has looked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_end: Option<ShowEnd>,
 }
 
 impl Labels {
@@ -233,6 +246,7 @@ impl Labels {
             labelled_kinds: vec![],
             intermissions: None,
             lead_ins: None,
+            show_end: None,
         }
     }
 
@@ -279,6 +293,14 @@ impl Labels {
             }
             if let Some(w) = v.windows(2).find(|w| w[1].start < w[0].end) {
                 return Err(format!("{name}s at {:.1} s and {:.1} s overlap", w[0].start, w[1].start));
+            }
+        }
+        if let Some(e) = &mut self.show_end {
+            if !e.at.is_finite() || e.at <= 0.0 || (d > 0.0 && e.at > d + 1.0) {
+                return Err(format!("the show's end at {:.1} s is outside the recording", e.at));
+            }
+            if d > 0.0 {
+                e.at = e.at.min(d);
             }
         }
         self.reviewed = merge(&self.reviewed);
@@ -621,6 +643,32 @@ mod tests {
         assert_eq!(serde_json::from_str::<Labels>(&serde_json::to_string(&l).unwrap()).unwrap(), l);
         l.lead_ins = Some(vec![at(480.0, 500.0), at(490.0, 510.0)]);
         assert!(l.normalise().unwrap_err().contains("lead-ins"));
+    }
+
+    #[test]
+    fn a_show_ends_inside_its_recording() {
+        let rec = Recording {
+            source: String::new(),
+            job: 1,
+            title: String::new(),
+            channel: "2.1".into(),
+            network: String::new(),
+            start: String::new(),
+            duration: 1000.0,
+        };
+        let mut l = Labels::new(rec);
+        assert!(!serde_json::to_string(&l).unwrap().contains("show_end"), "not looked for");
+        let mut at = |at| {
+            l.show_end = Some(ShowEnd { at, author: Author::Human });
+            l.normalise().map(|()| l.show_end.unwrap().at)
+        };
+        assert_eq!(at(900.0), Ok(900.0));
+        assert_eq!(at(1000.4), Ok(1000.0), "still on when the recording stopped");
+        for bad in [0.0, -5.0, 1002.0, f64::NAN] {
+            assert!(at(bad).unwrap_err().contains("show's end"));
+        }
+        l.show_end = Some(ShowEnd { at: 900.0, author: Author::Human });
+        assert_eq!(serde_json::from_str::<Labels>(&serde_json::to_string(&l).unwrap()).unwrap(), l);
     }
 
     #[test]
