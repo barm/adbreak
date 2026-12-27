@@ -73,7 +73,7 @@ export function createEngine(env) {
     model: ["The model: on screen", "What the model finds on screen, coloured like the labels above it. Select one and press A to take it as a label. Scored on a model that has not seen this recording, once you have labelled it."],
     game: ["Game", "Your marks in a game. Violet: the intermission (halftime, the break between periods). Green: a lead-in, from the end of the last play before a break to the break. They lie over the labels on screen, which are placed as usual. Drag on empty space for a new one: a lead-in if it ends where a commercial break starts, otherwise an intermission. P marks a lead-in from the playhead to the next break."],
     "game-model": ["The model: game", "What the installed model finds, as a recorder would: intermissions (violet), and around the breaks what can be offered to skip, before one (green) and after one (grey-green). It may have learned from this recording, so it can look better here than on a new one. Select one and press A to take it as a mark."],
-    show: ["Show", "From the start of the recording to where the show ends and something else begins (the postgame show, the news, the next show). Drag its end, or press E at the playhead; ⇧E if the show was still on when the recording stopped. Dashed: not marked yet."],
+    show: ["Show", "The show the recording is of: from where it starts, after whatever was on before, to where it ends and something else begins (the postgame show, the news, the next show). Drag its ends, or press B (beginning) and E (end) at the playhead; ⇧B if it was already on when the recording started, ⇧E if it was still on when it stopped. Dashed: not marked yet."],
     cuts: ["Cuts and edges", "Grey: shot cuts, where one frame is unlike the one before. White: moments both black and silent, which networks put between ads and around breaks. Snapping (N) goes to them, and ↑ ↓ jump between them."],
     break: ["break", "Output: how likely each second is a commercial break (brighter is more likely), from every input: the picture, captions, black, silence and edges. Its runs, snapped to black-and-silent edges, are the model's commercial breaks."],
     "double box": ["double box", "Output: how likely each second is a double box (the programme shrunk beside an ad), from the picture alone averaged over ±5 s. Weak until more double boxes are labelled."],
@@ -227,11 +227,11 @@ export function createEngine(env) {
       c.globalAlpha = 0.55; c.fillStyle = newTrack === "game" ? `rgb(${LAYERS[stretchLayer(newFrom, newTo)].rgb})` : cssVar(KIND_COLOR.ad); c.fillRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.globalAlpha = 1;
       c.strokeStyle = "#fff"; c.setLineDash([4, 3]); c.strokeRect(x0, lr.y + 3, Math.max(2, x1 - x0), lr.h - 6); c.setLineDash([]);
     }
-    // After the show, the tracks above it are dimmed: what is there isn't it.
-    const end = S.labels.show_end;
-    if (end && end.at < S.dur - 0.5) {
-      const x = Math.max(NAME, g.x(end.at, vw)), x1 = Math.min(g.w - 6, g.x(S.dur, vw)), show = rows().find((r) => r.track === "show");
-      if (x1 > x) { c.fillStyle = "rgba(17,17,20,0.5)"; c.fillRect(x, TOP, x1 - x, show.y - TOP - 4); }
+    // Before and after the show, the tracks above it are dimmed: what is there isn't it.
+    const show = rows().find((r) => r.track === "show"), { from, to } = showSpan();
+    for (const [a, b] of [[0, from], [to, S.dur]]) {
+      const x = Math.max(NAME, g.x(a, vw)), x1 = Math.min(g.w - 6, g.x(b, vw));
+      if (b - a > 0.5 && x1 > x) { c.fillStyle = "rgba(17,17,20,0.5)"; c.fillRect(x, TOP, x1 - x, show.y - TOP - 4); }
     }
     // Excluded parts: hatched grey over the whole timeline, so it's clear nothing there counts.
     for (const x of S.labels.excluded || []) {
@@ -270,23 +270,35 @@ export function createEngine(env) {
     if (env.zoomEl) env.zoomEl.textContent = vspan >= S.dur - 0.5 ? "whole recording · scroll over the timeline to zoom" : `showing ${fmt(vspan).replace(/\.\d$/, "")} · scroll to zoom, sideways to move along`;
   }
 
-  // The show's bar: from the recording's start to where the show ends; dashed until that is marked.
+  // The show, as far as it is marked: from the recording's start and to its end until then.
+  function showSpan() {
+    const { show_start: start, show_end: end } = S.labels;
+    return { start, end, from: start ? start.at : 0, to: end ? end.at : S.dur };
+  }
+  // The show's bar, from where it starts to where it ends; dashed until both are marked, each end saying what it is.
   function drawShow(c, g, vw, y, h) {
-    const end = S.labels.show_end, still = end && end.at >= S.dur - 0.5;
-    const x0 = Math.max(NAME, g.x(0, vw)), xe = g.x(end ? end.at : S.dur, vw), x1 = Math.min(g.w - 6, xe);
+    const { start, end, from, to } = showSpan(), marked = start || end;
+    const xs = g.x(from, vw), xe = g.x(to, vw), x0 = Math.max(NAME, xs), x1 = Math.min(g.w - 6, xe);
+    const inView = (x) => x >= NAME - 1 && x <= g.w, clock = (t) => fmt(t).replace(/\.\d$/, "");
     c.font = "11px -apple-system, system-ui, sans-serif";
     if (x1 > x0) {
-      if (end) { c.fillStyle = "rgba(255,214,102,0.32)"; c.fillRect(x0, y + 3, x1 - x0, h - 6); }
-      c.strokeStyle = end ? "rgba(255,214,102,0.9)" : "rgba(255,255,255,0.3)";
-      c.setLineDash(!end || end.author === "claude" ? [3, 3] : []); c.strokeRect(x0 + 0.5, y + 3.5, x1 - x0 - 1, h - 7); c.setLineDash([]);
-      const text = !end ? (xe <= g.w ? "where does the show end? drag this end, or press E" : "where does the show end? press E there") : still ? "still on when the recording stops" : `ends ${fmt(end.at).replace(/\.\d$/, "")}`;
-      const tw = c.measureText(text).width;
-      c.fillStyle = end ? "#fff" : cssVar("var(--dim)");
-      if (x1 - x0 > tw + 24) c.fillText(text, x1 - tw - 10, y + h / 2 + 0.5);
+      if (marked) { c.fillStyle = "rgba(255,214,102,0.32)"; c.fillRect(x0, y + 3, x1 - x0, h - 6); }
+      c.strokeStyle = marked ? "rgba(255,214,102,0.9)" : "rgba(255,255,255,0.3)";
+      c.setLineDash([start, end].some((e) => !e || e.author === "claude") ? [3, 3] : []); c.strokeRect(x0 + 0.5, y + 3.5, x1 - x0 - 1, h - 7); c.setLineDash([]);
+      const left = !start ? (inView(xs) ? "starts? drag, or press B" : "starts? press B there") : start.at < 0.5 ? "already on when the recording starts" : `starts ${clock(start.at)}`;
+      const right = !end ? (inView(xe) ? "ends? drag, or press E" : "ends? press E there") : end.at >= S.dur - 0.5 ? "still on when the recording stops" : `ends ${clock(end.at)}`;
+      const lw = c.measureText(left).width, rw = c.measureText(right).width, room = x1 - x0;
+      // Each where it fits: both, else the one that is marked (or in view).
+      const both = room > lw + rw + 40, one = room > Math.max(lw, rw) + 24, leftFirst = inView(xs) && (!inView(xe) || (start && !end));
+      const text = (words, x, on) => { c.fillStyle = on ? "#fff" : cssVar("var(--dim)"); c.fillText(words, x, y + h / 2 + 0.5); };
+      if (both || (one && leftFirst)) text(left, x0 + 10, start);
+      if (both || (one && !leftFirst)) text(right, x1 - rw - 10, end);
     }
-    // The end's handle, when it is in view.
-    if (xe >= NAME && xe <= g.w) { c.fillStyle = end ? "rgb(255,214,102)" : "rgba(255,255,255,0.5)"; c.fillRect(Math.min(xe, g.w - 6) - 3, y + 1, 3, h - 2); }
-    if (sel && sel.layer === "show_end" && x1 > x0) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0, y + 2, x1 - x0, h - 4); c.lineWidth = 1; }
+    // The ends' handles, when they are in view.
+    for (const [x, on, dx] of [[xs, start, 0], [xe, end, -3]]) if (inView(x)) { c.fillStyle = on ? "rgb(255,214,102)" : "rgba(255,255,255,0.5)"; c.fillRect(Math.min(Math.max(x, NAME), g.w - 6) + dx, y + 1, 3, h - 2); }
+    // The selected end: a white one.
+    const chosen = sel && (sel.layer === "show_start" ? xs : sel.layer === "show_end" ? xe : null);
+    if (typeof chosen === "number" && inView(chosen)) { c.fillStyle = "#fff"; c.fillRect(Math.min(Math.max(chosen, NAME + 1), g.w - 7) - 2, y, 5, h); }
     c.font = "12px -apple-system, system-ui, sans-serif";
   }
 
@@ -307,8 +319,9 @@ export function createEngine(env) {
   function edgeAt(h) {
     if (!h.row || !h.row.track) return null;
     if (h.row.track === "show") {
-      const at = S.labels.show_end ? S.labels.show_end.at : S.dur;
-      return Math.abs(h.t - at) < 1.5 * h.tol ? { layer: "show_end", i: 0, edge: "end" } : null;
+      const { from, to } = showSpan(), a = Math.abs(h.t - from), b = Math.abs(h.t - to);
+      if (Math.min(a, b) >= 1.5 * h.tol) return null;
+      return a < b ? { layer: "show_start", i: 0, edge: "start" } : { layer: "show_end", i: 0, edge: "end" };
     }
     let best = null;
     h.row.spans.forEach((b, i) => {
@@ -326,8 +339,9 @@ export function createEngine(env) {
     });
     return best;
   }
+  function isShow(layer) { return layer === "show_start" || layer === "show_end"; }
   // The selected mark on the Game or Show track.
-  function mark() { return !sel || !sel.layer ? null : sel.layer === "show_end" ? S.labels.show_end || null : (S.labels[sel.layer] || [])[sel.i] || null; }
+  function mark() { return !sel || !sel.layer ? null : isShow(sel.layer) ? S.labels[sel.layer] || null : (S.labels[sel.layer] || [])[sel.i] || null; }
   // The Game track's mark under `t` (or within `tol`): a lead-in before the intermission it may lie over.
   function gameAt(spans, t, tol = 0) {
     for (let j = spans.length - 1; j >= 0; j--) if (spans[j].start <= t && t < spans[j].end) return j;
@@ -340,7 +354,8 @@ export function createEngine(env) {
   on(tl, "pointerdown", (ev) => {
     if (!S || ev.button !== 0) return;
     const h = hit(ev);
-    if (h.x < NAME) return;
+    // A little left of the timeline too: the show's start is grabbed at its very edge.
+    if (h.x < NAME - 6) return;
     tl.setPointerCapture(ev.pointerId);
     if (h.ruler) {
       // Drag along the time ruler to choose a stretch (a click just moves the playhead there).
@@ -375,7 +390,11 @@ export function createEngine(env) {
       if (j >= 0) sel = h.row.label ? { label: true, i: j } : h.row.found ? { found: true, i: j } : game ? { layer: h.row.spans[j].layer, i: h.row.spans[j].i } : { source: h.row.source, i: j };
       else if (h.row.label) sel = null;
     }
-    if (h.row && h.row.track === "show") sel = S.labels.show_end ? { layer: "show_end", i: 0 } : null;
+    if (h.row && h.row.track === "show") {
+      // The nearer of the show's marked ends.
+      const { start, end } = showSpan(), near = [["show_start", start], ["show_end", end]].filter(([, e]) => e).sort((a, b) => Math.abs(a[1].at - h.t) - Math.abs(b[1].at - h.t))[0];
+      sel = near ? { layer: near[0], i: 0 } : null;
+    }
     scrubbing = true; resume = !v.paused; v.pause();
     seek(snap(h.t)); renderList();
   });
@@ -395,9 +414,11 @@ export function createEngine(env) {
       const next = S.labels.breaks.filter((b) => b.start >= newFrom - 1e-6).reduce((m, b) => Math.min(m, b.start), S.dur);
       newTo = Math.max(prev, Math.min(next, snap(h.t)));
       seek(newTo, true);
-    } else if (drag && sel && sel.layer === "show_end") {
-      S.labels.show_end = { at: Math.max(1, Math.min(S.dur, snap(h.t))), author: "human" }; dragged = true;
-      seek(S.labels.show_end.at, true);
+    } else if (drag && sel && isShow(sel.layer)) {
+      // The start before the end, and at the recording's own ends: already on, or still on.
+      const { from, to } = showSpan(), u = snap(h.t), start = sel.layer === "show_start";
+      S.labels[sel.layer] = { at: start ? Math.max(0, Math.min(to - 1, u)) : Math.min(S.dur, Math.max(from + 1, u)), author: "human" }; dragged = true;
+      seek(S.labels[sel.layer].at, true);
     } else if (drag && sel && sel.layer) {
       // Stay a stretch, and stop at the neighbours of the same kind.
       const x = mark(), others = S.labels[sel.layer].filter((o) => o !== x), u = snap(h.t);
@@ -515,13 +536,19 @@ export function createEngine(env) {
   }
   // The Show track's menu.
   function showMenu(at) {
-    const t = v.currentTime || 0, end = S.labels.show_end;
+    const t = v.currentTime || 0, { start, end } = showSpan();
     return [
-      { label: `The show ends here (${fmt(at)})`, onClick: () => markShowEnd(at) },
-      { label: `The show ends at the playhead (${fmt(t)})`, shortcut: "E", onClick: () => markShowEnd(t) },
-      { label: "It was still on when the recording stopped", shortcut: "⇧E", onClick: () => markShowEnd(S.dur) },
-      ...(end && end.author === "claude" ? [{ label: "Confirm where the show ends", shortcut: "C", onClick: () => { end.author = "human"; changed(); } }] : []),
-      ...(end ? [{ label: "Remove the mark", variant: "destructive", onClick: () => markShowEnd(null) }] : []),
+      { label: `The show starts here (${fmt(at)})`, onClick: () => markShow("show_start", at) },
+      { label: `The show ends here (${fmt(at)})`, onClick: () => markShow("show_end", at) },
+      { type: "divider" },
+      { label: `Starts at the playhead (${fmt(t)})`, shortcut: "B", onClick: () => markShow("show_start", t) },
+      { label: `Ends at the playhead (${fmt(t)})`, shortcut: "E", onClick: () => markShow("show_end", t) },
+      { label: "Already on when the recording started", shortcut: "⇧B", onClick: () => markShow("show_start", 0) },
+      { label: "Still on when the recording stopped", shortcut: "⇧E", onClick: () => markShow("show_end", S.dur) },
+      ...(start || end ? [{ type: "divider" }] : []),
+      ...[["starts", "show_start", start], ["ends", "show_end", end]].filter(([, , e]) => e && e.author === "claude").map(([verb, , e]) => ({ label: `Confirm where the show ${verb}`, onClick: () => { e.author = "human"; changed(); } })),
+      ...(start ? [{ label: "Remove the start", variant: "destructive", onClick: () => markShow("show_start", null) }] : []),
+      ...(end ? [{ label: "Remove the end", variant: "destructive", onClick: () => markShow("show_end", null) }] : []),
     ];
   }
   // The menu for a right-click over the timeline, or null for none: a label's (selecting it), or the time ruler's.
@@ -612,7 +639,7 @@ export function createEngine(env) {
   function edges() {
     const e = [];
     for (const r of rows()) for (const s of r.spans || []) e.push(s.start, s.end);
-    if (S.labels.show_end) e.push(S.labels.show_end.at);
+    for (const m of [S.labels.show_start, S.labels.show_end]) if (m) e.push(m.at);
     for (const x of (S.tracks && S.tracks.edges) || []) e.push(x);
     for (const x of (S.tracks && S.tracks.cuts) || []) e.push(x);
     return e.sort((a, b) => a - b);
@@ -636,13 +663,13 @@ export function createEngine(env) {
   }
   // Undo: the labels (breaks and reviewed parts) after each change, to step back and forth through.
   let undoStack = [], redoStack = [];
-  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, lead_ins: S.labels.lead_ins, show_end: S.labels.show_end, labelled_kinds: S.labels.labelled_kinds || [] }); }
+  function snapshot() { return JSON.stringify({ breaks: S.labels.breaks, reviewed: S.labels.reviewed, excluded: S.labels.excluded || [], intermissions: S.labels.intermissions, lead_ins: S.labels.lead_ins, show_start: S.labels.show_start, show_end: S.labels.show_end, labelled_kinds: S.labels.labelled_kinds || [] }); }
   function undo(redo) {
     const from = redo ? redoStack : undoStack, to = redo ? undoStack : redoStack;
     if (!from.length) return status(redo ? "nothing to redo" : "nothing to undo");
     to.push(snapshot());
     const s = JSON.parse(from.pop());
-    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.lead_ins = s.lead_ins; S.labels.show_end = s.show_end; S.labels.labelled_kinds = s.labelled_kinds;
+    S.labels.breaks = s.breaks; S.labels.reviewed = s.reviewed; S.labels.excluded = s.excluded; S.labels.intermissions = s.intermissions; S.labels.lead_ins = s.lead_ins; S.labels.show_start = s.show_start; S.labels.show_end = s.show_end; S.labels.labelled_kinds = s.labelled_kinds;
     sel = null; pending = null; closeMenu();
     last = snapshot();
     renderList(); draw();
@@ -762,15 +789,19 @@ export function createEngine(env) {
   }
   // The selected mark, gone. The last of its kind removed: nobody has looked, rather than that there are none.
   function removeMark() {
-    if (sel.layer === "show_end") { sel = null; return markShowEnd(null); }
+    if (isShow(sel.layer)) { const which = sel.layer; sel = null; return markShow(which, null); }
     const left = S.labels[sel.layer].filter((_, i) => i !== sel.i);
     S.labels[sel.layer] = left.length ? left : undefined; sel = null; changed();
   }
-  // The show is over at `t` (the recording's end: it was still on when the recording stopped); null: not marked.
-  function markShowEnd(t) {
-    if (t !== null && t < 1) return status("go to where the show ends first", true);
-    S.labels.show_end = t === null ? undefined : { at: Math.min(t, S.dur), author: "human" };
-    status(t === null ? "where the show ends: not marked" : t >= S.dur - 0.5 ? "still on when the recording stops" : `${fmt(t)}: the show ends`); changed();
+  // The show starts (`show_start`; 0: it was already on when the recording started) or is over (`show_end`; the
+  // recording's end: still on when it stopped) at `t`; null: not marked.
+  function markShow(which, t) {
+    const { from, to } = showSpan(), start = which === "show_start", what = start ? "starts" : "ends";
+    if (t === null) { S.labels[which] = undefined; status(`where the show ${what}: not marked`); return changed(); }
+    if (start ? t > to - 1 : t < from + 1) return status(start ? "the show starts before it ends" : "go to where the show ends first", true);
+    const at = start && t < 0.5 ? 0 : Math.min(t, S.dur);
+    S.labels[which] = { at, author: "human" };
+    status(at === 0 ? "already on when the recording starts" : at >= S.dur - 0.5 ? "still on when the recording stops" : `${fmt(at)}: the show ${what}`); changed();
   }
   // Ready for training: the whole recording counts (less what is excluded), or none of it does. Stored as the
   // reviewed parts, which scoring and training read.
@@ -850,7 +881,7 @@ export function createEngine(env) {
           // On the Game track: confirm this mark, then the next of Claude's there.
           const x = mark(), at = x.start;
           if (x.author === "claude") { x.author = "human"; changed(); }
-          if (sel.layer === "show_end") { status("where the show ends: checked"); break; }
+          if (isShow(sel.layer)) { status(`where the show ${sel.layer === "show_start" ? "starts" : "ends"}: checked`); break; }
           const left = gameSpans().filter((o) => o.author === "claude").sort((p, q) => p.start - q.start), next = left.find((o) => o.start > at);
           if (!next) { status(left.length ? `no more of Claude's marks after here (${left.length} earlier)` : "every mark on the Game track is checked"); break; }
           sel = { layer: next.layer, i: next.i }; focusSpan(next.start, next.end); seek(Math.max(0, next.start - 3));
@@ -889,7 +920,8 @@ export function createEngine(env) {
         else status("mark a stretch with [ and ] (or drag along the time ruler) to make it the intermission", true);
         break;
       case "p": case "P": markLeadIn(t); break;
-      case "e": case "E": markShowEnd(shift ? S.dur : t); break;
+      case "b": case "B": markShow("show_start", shift ? 0 : t); break;
+      case "e": case "E": markShow("show_end", shift ? S.dur : t); break;
       case "n": case "N": setSnapping(!snapping); break;
       case "d": case "D": setDetails(!details); break;
       // Next and previous edit (a cut, an edge, a label's or a source's edge), as in Final Cut Pro.
@@ -1017,9 +1049,10 @@ export function createEngine(env) {
       if (!on && S.labels.breaks.some((b) => b.kind === k)) status(`${KIND_NAME[k]} labels remain; they'll switch it back on`, true);
       changed();
     },
-    /** Where the show ends: the playhead, the recording's end (still on when it stopped), or not marked. */
-    markShowEnd: (where) => markShowEnd(where === "playhead" ? v.currentTime || 0 : where === "still on" ? S.dur : null),
-    seekShowEnd: () => { if (S.labels.show_end) seek(S.labels.show_end.at); },
+    /** Where the show starts or ends (`which`: show_start, show_end): the playhead, the recording's own start or end
+     *  (already on, still on), or not marked. */
+    markShow: (which, where) => markShow(which, where === "playhead" ? v.currentTime || 0 : where === "all of it" ? (which === "show_start" ? 0 : S.dur) : null),
+    seekShow: (which) => { if (S.labels[which]) seek(S.labels[which].at); },
     /** Not a game: nothing in it is live play (an empty list of intermissions, against none at all: nobody has looked). */
     notAGame: () => !!S && !!S.labels.intermissions && !S.labels.intermissions.length,
     setNotAGame(on) { S.labels.intermissions = on ? [] : undefined; changed(); },

@@ -15,6 +15,30 @@ const clock = (t: number) => fmt(t).replace(/\.\d$/, "");
 const short = (t: number) => fmt(t).replace(/^0:/, "");
 
 
+/** Where the show starts or ends: as marked, or how to mark it. */
+function ShowEdge({ engine, which }: { engine: Engine; which: "show_start" | "show_end" }) {
+  const S = engine.state();
+  const mark: { at: number } | undefined = S.labels[which];
+  const [verb, key, whole] = which === "show_start" ? ["start", "B", "Already on when it starts"] : ["end", "E", "Still on when it stops"];
+  const atEdge = !!mark && (which === "show_start" ? mark.at < 0.5 : mark.at >= S.dur - 0.5);
+  return (
+    <Stack direction="horizontal" gap={2} wrap="wrap" vAlign="center">
+      <Text type="supporting" color="secondary">{mark ? `Show ${verb}s` : `Where does the show ${verb}?`}</Text>
+      {mark && (
+        <Button label={`Jump to where the show ${verb}s`} size="sm" variant="ghost" onClick={() => engine.seekShow(which)}>
+          {atEdge ? (which === "show_start" ? "already on when the recording starts" : "still on when the recording stops") : clock(mark.at)}
+        </Button>
+      )}
+      <Button label={mark ? `Move to the playhead (${key})` : `At the playhead (${key})`} size="sm" variant="secondary" onClick={() => engine.markShow(which, "playhead")} />
+      {mark ? (
+        <Button label="Remove" size="sm" variant="ghost" onClick={() => engine.markShow(which, null)} />
+      ) : (
+        <Button label={`${whole} (⇧${key})`} size="sm" variant="secondary" onClick={() => engine.markShow(which, "all of it")} />
+      )}
+    </Stack>
+  );
+}
+
 /** The labels as a table, the notes and the help. */
 export function Panel({ engine }: { engine: Engine }) {
   const S = engine.state();
@@ -25,7 +49,6 @@ export function Panel({ engine }: { engine: Engine }) {
   const ex: Label[] = S.labels.excluded || [];
   const intermissions: Label[] = S.labels.intermissions || [];
   const leadIns: Label[] = S.labels.lead_ins || [];
-  const end: { at: number; author?: string } | undefined = S.labels.show_end;
   const excluded = ex.reduce((a: number, r: Label) => a + r.end - r.start, 0);
   // Reviewed time that counts: what isn't excluded.
   const overlap = (r: Label) => ex.reduce((a: number, x: Label) => a + Math.max(0, Math.min(r.end, x.end) - Math.max(r.start, x.start)), 0);
@@ -39,20 +62,8 @@ export function Panel({ engine }: { engine: Engine }) {
   );
   return (
     <Stack gap={3}>
-      <Stack direction="horizontal" gap={2} wrap="wrap" vAlign="center">
-        <Text type="supporting" color="secondary">{end ? "Show ends" : "Where does the show end?"}</Text>
-        {end && (
-          <Button label="Jump to where the show ends" size="sm" variant="ghost" onClick={() => engine.seekShowEnd()}>
-            {end.at >= S.dur - 0.5 ? "still on when the recording stops" : clock(end.at)}
-          </Button>
-        )}
-        <Button label={end ? "Move to the playhead (E)" : "At the playhead (E)"} size="sm" variant="secondary" onClick={() => engine.markShowEnd("playhead")} />
-        {end ? (
-          <Button label="Remove" size="sm" variant="ghost" onClick={() => engine.markShowEnd(null)} />
-        ) : (
-          <Button label="Still on when it stops (⇧E)" size="sm" variant="secondary" onClick={() => engine.markShowEnd("still on")} />
-        )}
-      </Stack>
+      <ShowEdge engine={engine} which="show_start" />
+      <ShowEdge engine={engine} which="show_end" />
       <Stack gap={1}>
         <Text type="supporting" color="secondary">
           {S.labels.breaks.length} labels · {engine.readiness()}{reviewed > 0 ? ` · ${clock(reviewed)} counts` : ""}

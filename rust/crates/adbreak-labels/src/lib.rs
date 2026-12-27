@@ -142,9 +142,9 @@ pub struct Stretch {
     pub author: Author,
 }
 
-/// Where the show is over ([`Labels::show_end`]).
+/// Where the show starts or is over ([`Labels::show_start`], [`Labels::show_end`]).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ShowEnd {
+pub struct ShowEdge {
     pub at: f64,
     #[serde(default, skip_serializing_if = "Author::is_unknown")]
     pub author: Author,
@@ -227,11 +227,15 @@ pub struct Labels {
     /// Absent until someone has looked at every break.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lead_ins: Option<Vec<Stretch>>,
+    /// Where the show the recording is of starts, and what was on before it (another show, or the commercials after it)
+    /// is over. 0: it was already on when the recording started. Absent until someone has looked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_start: Option<ShowEdge>,
     /// Where the show the recording is of is over, and something else (the postgame show, the news, the next show or
     /// the commercials before it) begins. The recording's own end: the show was still on when it stopped. Absent until
     /// someone has looked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub show_end: Option<ShowEnd>,
+    pub show_end: Option<ShowEdge>,
 }
 
 impl Labels {
@@ -246,6 +250,7 @@ impl Labels {
             labelled_kinds: vec![],
             intermissions: None,
             lead_ins: None,
+            show_start: None,
             show_end: None,
         }
     }
@@ -301,6 +306,14 @@ impl Labels {
             }
             if d > 0.0 {
                 e.at = e.at.min(d);
+            }
+        }
+        if let Some(s) = &self.show_start {
+            if !s.at.is_finite() || s.at < 0.0 || (d > 0.0 && s.at >= d) {
+                return Err(format!("the show's start at {:.1} s is outside the recording", s.at));
+            }
+            if self.show_end.is_some_and(|e| e.at <= s.at) {
+                return Err(format!("the show's start at {:.1} s is not before its end", s.at));
             }
         }
         self.reviewed = merge(&self.reviewed);
@@ -646,7 +659,7 @@ mod tests {
     }
 
     #[test]
-    fn a_show_ends_inside_its_recording() {
+    fn a_show_starts_and_ends_inside_its_recording() {
         let rec = Recording {
             source: String::new(),
             job: 1,
@@ -659,7 +672,7 @@ mod tests {
         let mut l = Labels::new(rec);
         assert!(!serde_json::to_string(&l).unwrap().contains("show_end"), "not looked for");
         let mut at = |at| {
-            l.show_end = Some(ShowEnd { at, author: Author::Human });
+            l.show_end = Some(ShowEdge { at, author: Author::Human });
             l.normalise().map(|()| l.show_end.unwrap().at)
         };
         assert_eq!(at(900.0), Ok(900.0));
@@ -667,7 +680,13 @@ mod tests {
         for bad in [0.0, -5.0, 1002.0, f64::NAN] {
             assert!(at(bad).unwrap_err().contains("show's end"));
         }
-        l.show_end = Some(ShowEnd { at: 900.0, author: Author::Human });
+        l.show_end = Some(ShowEdge { at: 900.0, author: Author::Human });
+        assert!(!serde_json::to_string(&l).unwrap().contains("show_start"), "not looked for");
+        for (at, ok) in [(0.0, true), (120.5, true), (-1.0, false), (900.0, false), (950.0, false), (1000.0, false), (f64::NAN, false)] {
+            l.show_start = Some(ShowEdge { at, author: Author::Human });
+            assert_eq!(l.normalise().is_ok(), ok, "{at}");
+        }
+        l.show_start = Some(ShowEdge { at: 120.5, author: Author::Human });
         assert_eq!(serde_json::from_str::<Labels>(&serde_json::to_string(&l).unwrap()).unwrap(), l);
     }
 

@@ -107,11 +107,17 @@ it is labelled as usual, and the rest of it stays programme. A player can offer 
 - A break with no play before it has none: before the game, during the intermission, after the final whistle.
 - Label every break of the game, or none: a break without one, in a game that has others, says the show runs up to it.
 
-## Where the show ends
+## Where the show starts and ends
 
-A recording that keeps going after its show teaches where shows end, so that a recorder can keep recording while one is
-still on. One mark per recording: go to where the show gives way to something else and press **E**, or drag the end of the
+A recording that starts before its show and keeps going after it teaches where shows start and end, so that a player can
+start at the beginning and a recorder can keep recording while one is still on. One mark each per recording: go to where
+the show begins and press **B**, and to where it gives way to something else and press **E**, or drag the ends of the
 timeline's **Show** track there.
+
+- A game starts when its broadcast does, not at the kick-off: its opening, the announcers' welcome and the line-ups are
+  the show. The studio before it, the news and the end of the last game are not. Commercials before the show aren't it
+  either: the mark goes at their end.
+- The recording started with the show already on: **⇧B** says so (the mark is then 0).
 
 - A game ends when its broadcast does, not at the final whistle: the handshakes, the interviews on the field and the
   announcers' sign-off are still the show. The postgame show from the studio, the news, the next game or the next show
@@ -120,7 +126,7 @@ timeline's **Show** track there.
   comes back after them, even only to say goodbye, it ends after that.
 - The recording stopped while the show was still on: **⇧E** says so (the mark is then the recording's own end). Such a
   recording teaches what a show that hasn't ended looks like at its scheduled end.
-- It needs nothing else: a recording can have this mark with none of its breaks labelled.
+- They need nothing else: a recording can have either mark with none of its breaks labelled.
 
 ## How each kind is used
 
@@ -138,7 +144,7 @@ so they are weak until more are labelled; every labelled one helps.
 
 ## Who placed a label
 
-Each label, intermissions, lead-ins and the show's end too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
+Each label, intermissions, lead-ins and the show's start and end too, records its author: `human` (a person) or `claude` (Claude labelling from the pictures, sound, captions
 and the sources). The labelling page makes every label it adds, moves, splits or re-kinds a person's, and accepting a
 suggestion is a person's choice too. Claude's labels show with a dashed outline until a person confirms them (**C**,
 which then goes on to the next one to check) or edits them. Labels saved before authors were recorded have none.
@@ -155,12 +161,14 @@ which then goes on to the next one to check) or edits them. Labels saved before 
   ],
   "intermissions": [{ "start": 5391.0, "end": 6229.0, "author": "claude" }],
   "lead_ins": [{ "start": 789.6, "end": 812.4, "author": "claude" }],
+  "show_start": { "at": 95.2, "author": "human" },
   "show_end": { "at": 11204.5, "author": "human" }
 }
 ```
 
 `intermissions` is absent until someone has looked, and an empty list for a show that is not a game. `lead_ins` is
-absent until someone has looked at every break. `show_end` is absent until someone has looked; at the recording's
-duration, the show was still on when the recording stopped.
+absent until someone has looked at every break. `show_start` and `show_end` are absent until someone has
+looked; at 0 the show was already on when the recording started, and at the recording's duration it was still on when it
+stopped.
 
 Times are seconds from the start of the recording's media.
