@@ -35,7 +35,7 @@ data or commit messages. A recording's source is `"recorder"`.
   it when there is none. `src/editor/engine.ts` is the editing engine (canvas timeline, keys, undo, saving), ported
   from the plain-JS page; its `rows()` lists the timeline's tracks (labels over what the model finds of the same, from
   the `model` source and `/api/recordings/<id>/found`), and a new kind of label needs its track there; the React components around it are Astryx. Before committing web changes:
-  `cd web && npm run typecheck && npm run build`.
+  `cd web && npm run typecheck && npm run build` (Node comes from `flake.nix`: run `nix develop` first).
 - A fixed **held-out set** (`adbreak holdout add/remove`, table `holdout`) is never trained on, the installed model included; every model is scored on it (`evaluate` trains once on the rest; `adbreak eval` and the app score only it). Without one, scoring falls back to leave-one-recording-out. The headline score is `model-cv`: `evaluate` also scores every labelled recording, held out or not, by 5-fold cross-validation by recording, and `model-new-network` by leave-one-network-out; `adbreak eval` and the app score those two over every labelled recording (rows from an older `evaluate` run than the recording's `model` source are left out).
 - The dataset is a SQLite database (`crates/adbreak-db`; `ADBREAK_DB`, default
   `~/Library/Application Support/adbreak/adbreak.db`): recordings, labels (with every save in `label_history`) and

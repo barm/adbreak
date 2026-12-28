@@ -65,7 +65,7 @@ decoding, which a recorder does anyway.
   - `crates/adbreak-cli`: the `adbreak` command, below.
 - `ml/`: Python for training and export (see `ml/README.md`).
 - `web/`: the Adbreak app (labelling, and the Model page), a React app on the Astryx design system. Optional and separate from the Rust code:
-  build it with `cd web && npm ci && npm run build`, and `adbreak label` serves `web/dist` (or `--web <dir>`).
+  build it with `cd web && npm ci && npm run build` (`nix develop` provides Node), and `adbreak label` serves `web/dist` (or `--web <dir>`).
 - The dataset lives in a SQLite database (`ADBREAK_DB`, default `~/Library/Application Support/adbreak/adbreak.db`;
   the `adbreak-db` crate): each recording's metadata, its labels (every save kept) and what each automatic source
   said. The app saves labels there as you go and training reads and writes the same database. `dataset/` in this
