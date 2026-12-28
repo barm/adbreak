@@ -1,0 +1,226 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 71,
+    "channel": "11.1",
+    "network": "KNTV HD",
+    "title": "Premier League Soccer - Manchester City vs. Chelsea",
+    "start": "2026-12-12T17:29:00+00:00",
+    "duration": 7437.163066666576
+  },
+  "sources": [
+    {
+      "name": "captions",
+      "detail": "uncaptioned: window 30 s, coverage < 0.5, at least 30 s",
+      "breaks": [
+        {
+          "start": 2724.0,
+          "end": 2757.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2797.0,
+          "end": 2832.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3289.0,
+          "end": 3381.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3403.0,
+          "end": 3438.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3832.0,
+          "end": 3865.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3949.0,
+          "end": 4072.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "comskip",
+      "detail": "Comskip 0.83.001, made using ffmpeg",
+      "breaks": [
+        {
+          "start": 0.02,
+          "end": 67.6,
+          "kind": "ad"
+        },
+        {
+          "start": 3259.21,
+          "end": 4090.85,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "logo-detector",
+      "detail": "logo detector (crates/adbreak) 0.1.0, defaults",
+      "breaks": [
+        {
+          "start": 67.85111666666667,
+          "end": 138.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3305.1018,
+          "end": 3859.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3965.9619944444444,
+          "end": 4157.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "model",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
+      "breaks": [
+        {
+          "start": 92.0,
+          "end": 121.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3230.0,
+          "end": 3430.51,
+          "kind": "ad"
+        },
+        {
+          "start": 3430.51,
+          "end": 3435.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3435.0,
+          "end": 3446.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3600.0,
+          "end": 3608.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3621.0,
+          "end": 3667.91,
+          "kind": "ad"
+        },
+        {
+          "start": 3667.91,
+          "end": 3674.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3720.0,
+          "end": 3843.36,
+          "kind": "ad"
+        },
+        {
+          "start": 3843.36,
+          "end": 3858.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3888.0,
+          "end": 4091.5,
+          "kind": "ad"
+        },
+        {
+          "start": 6170.0,
+          "end": 6298.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 6521.0,
+          "end": 6526.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 6538.0,
+          "end": 6591.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 6605.0,
+          "end": 6702.0,
+          "kind": "double_box"
+        }
+      ],
+      "trained_on": "01fd20c24cd4357a"
+    },
+    {
+      "name": "recorder",
+      "detail": "the recorder's own break scan",
+      "breaks": [
+        {
+          "start": 3230.0,
+          "end": 3430.51,
+          "kind": "ad"
+        },
+        {
+          "start": 3621.0,
+          "end": 3667.91,
+          "kind": "ad"
+        },
+        {
+          "start": 3721.0,
+          "end": 3843.36,
+          "kind": "ad"
+        },
+        {
+          "start": 3889.0,
+          "end": 4091.5,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "viewer",
+      "detail": "where a viewer corrected a break skip: spots to review, not breaks",
+      "breaks": [
+        {
+          "start": 0.0,
+          "end": 32.016657584,
+          "kind": "ad"
+        },
+        {
+          "start": 39.689888247,
+          "end": 74.689888247,
+          "kind": "ad"
+        },
+        {
+          "start": 3410.51,
+          "end": 3450.51,
+          "kind": "ad"
+        },
+        {
+          "start": 3548.972586333,
+          "end": 3617.617826109,
+          "kind": "ad"
+        },
+        {
+          "start": 4071.5,
+          "end": 4158.733997659,
+          "kind": "ad"
+        },
+        {
+          "start": 4504.916522967,
+          "end": 4539.916522967,
+          "kind": "ad"
+        }
+      ]
+    }
+  ]
+}

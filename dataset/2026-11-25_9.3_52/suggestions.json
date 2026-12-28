@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 52,
+    "channel": "9.3",
+    "network": "WORLD",
+    "title": "First Contact: An Alien Encounter",
+    "start": "2026-11-25T15:02:35+00:00",
+    "duration": 3596.9933888888772
+  },
+  "sources": [
+    {
+      "name": "captions",
+      "detail": "uncaptioned: window 30 s, coverage < 0.5, at least 30 s",
+      "breaks": [
+        {
+          "start": 244.0,
+          "end": 339.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1700.0,
+          "end": 1866.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3069.0,
+          "end": 3390.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "comskip",
+      "detail": "Comskip 0.83.001, made using ffmpeg",
+      "breaks": [
+        {
+          "start": 0.02,
+          "end": 4.35,
+          "kind": "ad"
+        },
+        {
+          "start": 14.88,
+          "end": 20.2,
+          "kind": "ad"
+        },
+        {
+          "start": 3245.71,
+          "end": 3425.96,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "logo-detector",
+      "detail": "logo detector (crates/adbreak) 0.1.0, defaults",
+      "breaks": [
+        {
+          "start": 3405.15175,
+          "end": 3597.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "model",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
+      "breaks": [
+        {
+          "start": 0.0,
+          "end": 7.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 34.0,
+          "end": 45.0,
+          "kind": "credits"
+        },
+        {
+          "start": 97.0,
+          "end": 112.0,
+          "kind": "credits"
+        },
+        {
+          "start": 243.76,
+          "end": 250.0,
+          "kind": "credits"
+        },
+        {
+          "start": 571.0,
+          "end": 579.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 641.0,
+          "end": 651.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 672.0,
+          "end": 679.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1119.0,
+          "end": 1127.0,
+          "kind": "credits"
+        },
+        {
+          "start": 1233.0,
+          "end": 1239.0,
+          "kind": "credits"
+        },
+        {
+          "start": 1452.0,
+          "end": 1454.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1907.0,
+          "end": 1915.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1952.0,
+          "end": 1954.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2042.0,
+          "end": 2059.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2106.0,
+          "end": 2114.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2138.0,
+          "end": 2145.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2199.0,
+          "end": 2208.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2260.0,
+          "end": 2262.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2283.0,
+          "end": 2296.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2425.0,
+          "end": 2433.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2758.0,
+          "end": 2767.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3029.0,
+          "end": 3052.0,
+          "kind": "credits"
+        },
+        {
+          "start": 3157.0,
+          "end": 3426.46,
+          "kind": "ad"
+        },
+        {
+          "start": 3439.0,
+          "end": 3454.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3520.0,
+          "end": 3531.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3535.0,
+          "end": 3547.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3562.0,
+          "end": 3573.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 3591.0,
+          "end": 3597.0,
+          "kind": "bumper"
+        }
+      ],
+      "trained_on": "3a3f1dc4a41346f7"
+    },
+    {
+      "name": "model-new-network",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 19 recordings from other networks",
+      "breaks": [
+        {
+          "start": 0.0,
+          "end": 6.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2042.0,
+          "end": 2057.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3170.0,
+          "end": 3175.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3261.0,
+          "end": 3304.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3371.0,
+          "end": 3451.0,
+          "kind": "ad"
+        }
+      ],
+      "trained_on": "d4df691ecec0f786"
+    },
+    {
+      "name": "recorder",
+      "detail": "the recorder's own break scan",
+      "breaks": [
+        {
+          "start": 3170.0,
+          "end": 3329.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3376.0,
+          "end": 3496.0,
+          "kind": "ad"
+        }
+      ]
+    }
+  ]
+}

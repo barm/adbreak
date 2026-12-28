@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 59,
+    "channel": "11.1",
+    "network": "KNTV HD",
+    "title": "Late Night With Seth Meyers - Hoda Kotb; Matt Rogers",
+    "start": "2026-11-26T08:34:00+00:00",
+    "duration": 3778.341222222207
+  },
+  "reviewed": [
+    {
+      "start": 0.0,
+      "end": 3778.341222222207
+    }
+  ],
+  "breaks": [
+    {
+      "start": 0.0,
+      "end": 58.26,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 58.26,
+      "end": 65.49007083067454,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 83.70404435589835,
+      "end": 103.904,
+      "kind": "credits",
+      "author": "human"
+    },
+    {
+      "start": 1174.4,
+      "end": 1180.4125666666666,
+      "kind": "bumper",
+      "author": "claude"
+    },
+    {
+      "start": 1180.4125666666666,
+      "end": 1391.14,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 1391.14,
+      "end": 1395.9467084277794,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 1947.779,
+      "end": 1952.5,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 1952.5,
+      "end": 2195.026,
+      "kind": "ad",
+      "author": "claude"
+    },
+    {
+      "start": 2195.026,
+      "end": 2199.5330395385827,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 2574.472,
+      "end": 2579.36,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 2579.36,
+      "end": 3121.55,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 3121.55,
+      "end": 3127.2393326374086,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 3453.2429759981537,
+      "end": 3459.26,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 3459.26,
+      "end": 3587.2507186705416,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 3593.2,
+      "end": 3640.8038333333334,
+      "kind": "credits",
+      "author": "claude"
+    },
+    {
+      "start": 3640.8038333333334,
+      "end": 3647.6,
+      "kind": "bumper",
+      "author": "claude"
+    }
+  ],
+  "labelled_kinds": [
+    "bumper",
+    "credits"
+  ],
+  "intermissions": []
+}

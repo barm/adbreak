@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 61,
+    "channel": "7.1",
+    "network": "KGO-HD",
+    "title": "Jimmy Kimmel Live! - John Mulaney; Jordan Firstman; Sam and the Pink Notes; Sara Niemietz",
+    "start": "2026-11-26T07:34:00+00:00",
+    "duration": 3957.32004444445
+  },
+  "reviewed": [
+    {
+      "start": 0.0,
+      "end": 3840.6790145816503
+    }
+  ],
+  "breaks": [
+    {
+      "start": 0.0,
+      "end": 27.84274763967852,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 52.07164059953205,
+      "end": 62.819006863112534,
+      "kind": "credits",
+      "author": "human"
+    },
+    {
+      "start": 62.819006863112534,
+      "end": 89.139,
+      "kind": "bumper",
+      "author": "human"
+    },
+    {
+      "start": 803.786,
+      "end": 1060.3676444444445,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 1717.266,
+      "end": 1982.61,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 2299.25,
+      "end": 2879.44,
+      "kind": "ad",
+      "author": "human"
+    },
+    {
+      "start": 3490.7346075444525,
+      "end": 3595.7301731906455,
+      "kind": "ad",
+      "author": "human"
+    }
+  ],
+  "excluded": [
+    {
+      "start": 1964.463,
+      "end": 3957.32
+    }
+  ],
+  "labelled_kinds": [
+    "credits",
+    "bumper"
+  ],
+  "intermissions": []
+}

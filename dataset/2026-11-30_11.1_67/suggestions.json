@@ -1,0 +1,396 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 67,
+    "channel": "11.1",
+    "network": "KNTV HD",
+    "title": "NFL Football - Las Vegas Raiders at Cleveland Browns",
+    "start": "2026-11-30T03:03:49+00:00",
+    "duration": 5337.498833333286
+  },
+  "sources": [
+    {
+      "name": "captions",
+      "detail": "uncaptioned: window 30 s, coverage < 0.5, at least 30 s",
+      "breaks": [
+        {
+          "start": 591.0,
+          "end": 723.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1808.0,
+          "end": 1840.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2094.0,
+          "end": 2135.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2164.0,
+          "end": 2218.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2595.0,
+          "end": 2679.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3239.0,
+          "end": 3308.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4354.0,
+          "end": 4434.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4665.0,
+          "end": 4843.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "comskip",
+      "detail": "Comskip 0.83.001, made using ffmpeg",
+      "breaks": [
+        {
+          "start": 583.43,
+          "end": 704.4,
+          "kind": "ad"
+        },
+        {
+          "start": 878.56,
+          "end": 1014.73,
+          "kind": "ad"
+        },
+        {
+          "start": 1261.29,
+          "end": 1397.15,
+          "kind": "ad"
+        },
+        {
+          "start": 1799.7,
+          "end": 1936.1,
+          "kind": "ad"
+        },
+        {
+          "start": 2087.22,
+          "end": 2208.81,
+          "kind": "ad"
+        },
+        {
+          "start": 2534.88,
+          "end": 2670.6,
+          "kind": "ad"
+        },
+        {
+          "start": 2971.18,
+          "end": 3092.34,
+          "kind": "ad"
+        },
+        {
+          "start": 3229.46,
+          "end": 3300.71,
+          "kind": "ad"
+        },
+        {
+          "start": 4352.72,
+          "end": 4413.56,
+          "kind": "ad"
+        },
+        {
+          "start": 4662.21,
+          "end": 4829.94,
+          "kind": "ad"
+        },
+        {
+          "start": 5121.35,
+          "end": 5337.18,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "logo-detector",
+      "detail": "logo detector (crates/adbreak) 0.1.0, defaults",
+      "breaks": [
+        {
+          "start": 583.4161666666666,
+          "end": 763.0,
+          "kind": "ad"
+        },
+        {
+          "start": 878.6611166666667,
+          "end": 1031.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1261.3100444444444,
+          "end": 1397.2124777777778,
+          "kind": "ad"
+        },
+        {
+          "start": 1799.7646277777778,
+          "end": 1963.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2087.4019777777776,
+          "end": 2213.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2534.965761111111,
+          "end": 2670.7013666666667,
+          "kind": "ad"
+        },
+        {
+          "start": 2971.3517166666666,
+          "end": 3092.706277777778,
+          "kind": "ad"
+        },
+        {
+          "start": 3229.659761111111,
+          "end": 3307.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4352.664983333333,
+          "end": 4424.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4662.307644444444,
+          "end": 5338.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "model",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
+      "breaks": [
+        {
+          "start": 583.42,
+          "end": 704.65,
+          "kind": "ad"
+        },
+        {
+          "start": 704.65,
+          "end": 730.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 878.66,
+          "end": 1014.76,
+          "kind": "ad"
+        },
+        {
+          "start": 1261.31,
+          "end": 1397.21,
+          "kind": "ad"
+        },
+        {
+          "start": 1666.0,
+          "end": 1677.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 1720.0,
+          "end": 1729.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 1761.0,
+          "end": 1764.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1789.0,
+          "end": 1799.76,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1799.76,
+          "end": 1936.3,
+          "kind": "ad"
+        },
+        {
+          "start": 1936.3,
+          "end": 1960.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1960.0,
+          "end": 1963.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2087.4,
+          "end": 2227.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2525.0,
+          "end": 2534.97,
+          "kind": "ad_read"
+        },
+        {
+          "start": 2534.97,
+          "end": 2670.7,
+          "kind": "ad"
+        },
+        {
+          "start": 2971.35,
+          "end": 3092.71,
+          "kind": "ad"
+        },
+        {
+          "start": 3229.66,
+          "end": 3260.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3260.0,
+          "end": 3268.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 3268.0,
+          "end": 3300.91,
+          "kind": "ad"
+        },
+        {
+          "start": 3300.91,
+          "end": 3308.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3308.0,
+          "end": 3336.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 4352.66,
+          "end": 4413.71,
+          "kind": "ad"
+        },
+        {
+          "start": 4662.31,
+          "end": 4834.16,
+          "kind": "ad"
+        },
+        {
+          "start": 4834.16,
+          "end": 4860.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 4873.0,
+          "end": 4888.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 4927.0,
+          "end": 4946.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 5114.0,
+          "end": 5121.41,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5121.41,
+          "end": 5338.0,
+          "kind": "ad"
+        }
+      ],
+      "trained_on": "7699a46d01177d2b"
+    },
+    {
+      "name": "recorder",
+      "detail": "the recorder's own break scan",
+      "breaks": [
+        {
+          "start": 583.42,
+          "end": 704.65,
+          "kind": "ad"
+        },
+        {
+          "start": 878.66,
+          "end": 1014.76,
+          "kind": "ad"
+        },
+        {
+          "start": 1261.26,
+          "end": 1397.21,
+          "kind": "ad"
+        },
+        {
+          "start": 1799.76,
+          "end": 1936.3,
+          "kind": "ad"
+        },
+        {
+          "start": 2087.4,
+          "end": 2227.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2534.92,
+          "end": 2670.7,
+          "kind": "ad"
+        },
+        {
+          "start": 2971.35,
+          "end": 3092.71,
+          "kind": "ad"
+        },
+        {
+          "start": 3229.66,
+          "end": 3300.91,
+          "kind": "ad"
+        },
+        {
+          "start": 4352.66,
+          "end": 4413.71,
+          "kind": "ad"
+        },
+        {
+          "start": 4662.31,
+          "end": 4834.16,
+          "kind": "ad"
+        },
+        {
+          "start": 5121.41,
+          "end": 5338.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "viewer",
+      "detail": "where a viewer corrected a break skip: spots to review, not breaks",
+      "breaks": [
+        {
+          "start": 0.0,
+          "end": 32.389517292,
+          "kind": "ad"
+        },
+        {
+          "start": 91.540259303,
+          "end": 126.540259303,
+          "kind": "ad"
+        }
+      ]
+    }
+  ]
+}

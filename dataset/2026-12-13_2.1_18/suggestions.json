@@ -1,0 +1,1006 @@
+{
+  "format": 1,
+  "recording": {
+    "source": "recorder",
+    "job": 18,
+    "channel": "2.1",
+    "network": "KTVU-HD",
+    "title": "Rams at 49ers",
+    "start": "2026-12-13T21:20:00+00:00",
+    "duration": 11843.131288889543
+  },
+  "sources": [
+    {
+      "name": "captions",
+      "detail": "uncaptioned: window 30 s, coverage < 0.5, at least 30 s",
+      "breaks": [
+        {
+          "start": 311.0,
+          "end": 380.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1290.0,
+          "end": 1320.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1907.0,
+          "end": 1937.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2504.0,
+          "end": 2535.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2657.0,
+          "end": 2697.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4039.0,
+          "end": 4120.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4314.0,
+          "end": 4359.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4770.0,
+          "end": 4806.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5184.0,
+          "end": 5214.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5244.0,
+          "end": 5473.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5528.0,
+          "end": 5572.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5596.0,
+          "end": 5642.0,
+          "kind": "ad"
+        },
+        {
+          "start": 6038.0,
+          "end": 6071.0,
+          "kind": "ad"
+        },
+        {
+          "start": 6577.0,
+          "end": 6665.0,
+          "kind": "ad"
+        },
+        {
+          "start": 6887.0,
+          "end": 6918.0,
+          "kind": "ad"
+        },
+        {
+          "start": 8114.0,
+          "end": 8157.0,
+          "kind": "ad"
+        },
+        {
+          "start": 8186.0,
+          "end": 8240.0,
+          "kind": "ad"
+        },
+        {
+          "start": 8620.0,
+          "end": 8665.0,
+          "kind": "ad"
+        },
+        {
+          "start": 9331.0,
+          "end": 9362.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10151.0,
+          "end": 10187.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10860.0,
+          "end": 10890.0,
+          "kind": "ad"
+        },
+        {
+          "start": 11106.0,
+          "end": 11244.0,
+          "kind": "ad"
+        },
+        {
+          "start": 11386.0,
+          "end": 11472.0,
+          "kind": "ad"
+        },
+        {
+          "start": 11657.0,
+          "end": 11690.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "comskip",
+      "detail": "Comskip 0.83.001, made using ffmpeg",
+      "breaks": [
+        {
+          "start": 261.74,
+          "end": 372.17,
+          "kind": "ad"
+        },
+        {
+          "start": 748.66,
+          "end": 873.72,
+          "kind": "ad"
+        },
+        {
+          "start": 1244.44,
+          "end": 1379.8,
+          "kind": "ad"
+        },
+        {
+          "start": 1846.14,
+          "end": 1981.33,
+          "kind": "ad"
+        },
+        {
+          "start": 2413.44,
+          "end": 2549.83,
+          "kind": "ad"
+        },
+        {
+          "start": 3299.13,
+          "end": 3434.51,
+          "kind": "ad"
+        },
+        {
+          "start": 3698.88,
+          "end": 3828.96,
+          "kind": "ad"
+        },
+        {
+          "start": 3978.02,
+          "end": 4083.11,
+          "kind": "ad"
+        },
+        {
+          "start": 4268.78,
+          "end": 4382.9,
+          "kind": "ad"
+        },
+        {
+          "start": 4664.59,
+          "end": 4800.01,
+          "kind": "ad"
+        },
+        {
+          "start": 5107.95,
+          "end": 5678.39,
+          "kind": "ad"
+        },
+        {
+          "start": 6161.04,
+          "end": 6296.37,
+          "kind": "ad"
+        },
+        {
+          "start": 6574.17,
+          "end": 6709.25,
+          "kind": "ad"
+        },
+        {
+          "start": 6887.58,
+          "end": 7022.53,
+          "kind": "ad"
+        },
+        {
+          "start": 7398.01,
+          "end": 7522.78,
+          "kind": "ad"
+        },
+        {
+          "start": 7598.99,
+          "end": 7734.51,
+          "kind": "ad"
+        },
+        {
+          "start": 8084.86,
+          "end": 8221.18,
+          "kind": "ad"
+        },
+        {
+          "start": 8558.75,
+          "end": 8678.82,
+          "kind": "ad"
+        },
+        {
+          "start": 8893.6,
+          "end": 9028.7,
+          "kind": "ad"
+        },
+        {
+          "start": 9271.58,
+          "end": 9391.73,
+          "kind": "ad"
+        },
+        {
+          "start": 10045.4,
+          "end": 10150.47,
+          "kind": "ad"
+        },
+        {
+          "start": 10833.97,
+          "end": 10924.26,
+          "kind": "ad"
+        },
+        {
+          "start": 11101.66,
+          "end": 11237.28,
+          "kind": "ad"
+        },
+        {
+          "start": 11382.12,
+          "end": 11656.34,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "logo-detector",
+      "detail": "logo detector (crates/adbreak) 0.1.0, defaults",
+      "breaks": [
+        {
+          "start": 372.4554166666667,
+          "end": 391.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2458.9564944444446,
+          "end": 2556.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4008.25425,
+          "end": 4127.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5137.966161111111,
+          "end": 5754.0,
+          "kind": "ad"
+        },
+        {
+          "start": 7734.710311111112,
+          "end": 7758.0,
+          "kind": "ad"
+        },
+        {
+          "start": 8125.500711111112,
+          "end": 8254.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10844.500333333333,
+          "end": 10957.0,
+          "kind": "ad"
+        },
+        {
+          "start": 11392.914866666666,
+          "end": 11475.0,
+          "kind": "ad"
+        },
+        {
+          "start": 11641.56326111111,
+          "end": 11764.0,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "model",
+      "detail": "adbreak-model inputs (rust-v1), trained on the 18 training recordings, in its training",
+      "breaks": [
+        {
+          "start": 127.0,
+          "end": 138.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 147.0,
+          "end": 158.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 171.0,
+          "end": 182.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 199.0,
+          "end": 210.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 245.0,
+          "end": 252.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 262.0,
+          "end": 372.46,
+          "kind": "ad"
+        },
+        {
+          "start": 750.0,
+          "end": 871.0,
+          "kind": "ad"
+        },
+        {
+          "start": 873.0,
+          "end": 887.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 1244.5,
+          "end": 1380.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1419.0,
+          "end": 1425.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1508.0,
+          "end": 1514.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 1705.0,
+          "end": 1712.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 1846.5,
+          "end": 1981.5,
+          "kind": "ad"
+        },
+        {
+          "start": 2290.0,
+          "end": 2302.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 2413.5,
+          "end": 2550.06,
+          "kind": "ad"
+        },
+        {
+          "start": 2654.0,
+          "end": 2681.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 3299.5,
+          "end": 3419.5,
+          "kind": "ad"
+        },
+        {
+          "start": 3424.0,
+          "end": 3437.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3700.0,
+          "end": 3810.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3810.0,
+          "end": 3822.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3832.0,
+          "end": 3849.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 3978.5,
+          "end": 4115.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4115.0,
+          "end": 4122.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 4269.0,
+          "end": 4390.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4495.0,
+          "end": 4505.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 4656.0,
+          "end": 4800.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4837.0,
+          "end": 4852.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 4953.0,
+          "end": 4969.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5015.0,
+          "end": 5026.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 5026.0,
+          "end": 5064.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5090.0,
+          "end": 5100.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5100.0,
+          "end": 5106.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 5106.0,
+          "end": 5115.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 5115.0,
+          "end": 5381.5,
+          "kind": "ad"
+        },
+        {
+          "start": 5383.0,
+          "end": 5388.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 5508.0,
+          "end": 5678.61,
+          "kind": "ad"
+        },
+        {
+          "start": 5706.0,
+          "end": 5708.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 6037.0,
+          "end": 6059.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 6059.0,
+          "end": 6065.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 6162.0,
+          "end": 6296.76,
+          "kind": "ad"
+        },
+        {
+          "start": 6296.76,
+          "end": 6307.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 6577.0,
+          "end": 6711.0,
+          "kind": "ad"
+        },
+        {
+          "start": 6711.0,
+          "end": 6728.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 6883.0,
+          "end": 6886.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 6886.0,
+          "end": 7022.5,
+          "kind": "ad"
+        },
+        {
+          "start": 7096.0,
+          "end": 7105.0,
+          "kind": "double_box"
+        },
+        {
+          "start": 7399.0,
+          "end": 7532.0,
+          "kind": "ad"
+        },
+        {
+          "start": 7599.0,
+          "end": 7734.71,
+          "kind": "ad"
+        },
+        {
+          "start": 7734.71,
+          "end": 7756.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8088.0,
+          "end": 8221.46,
+          "kind": "ad"
+        },
+        {
+          "start": 8225.0,
+          "end": 8235.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 8559.0,
+          "end": 8679.5,
+          "kind": "ad"
+        },
+        {
+          "start": 8696.0,
+          "end": 8715.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8739.0,
+          "end": 8741.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 8741.0,
+          "end": 8758.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 8758.0,
+          "end": 8761.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 8893.0,
+          "end": 9014.0,
+          "kind": "ad"
+        },
+        {
+          "start": 9016.0,
+          "end": 9024.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9117.0,
+          "end": 9122.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 9271.0,
+          "end": 9392.0,
+          "kind": "ad"
+        },
+        {
+          "start": 9769.0,
+          "end": 9773.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 9780.0,
+          "end": 9789.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 10052.0,
+          "end": 10172.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10269.0,
+          "end": 10273.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 10290.0,
+          "end": 10296.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 10837.0,
+          "end": 10839.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 10839.0,
+          "end": 10844.5,
+          "kind": "ad_read"
+        },
+        {
+          "start": 10844.5,
+          "end": 10916.06,
+          "kind": "ad"
+        },
+        {
+          "start": 10916.06,
+          "end": 10926.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 10926.0,
+          "end": 10930.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 10939.0,
+          "end": 10947.0,
+          "kind": "bumper"
+        },
+        {
+          "start": 10993.0,
+          "end": 11007.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 11102.0,
+          "end": 11237.51,
+          "kind": "ad"
+        },
+        {
+          "start": 11392.91,
+          "end": 11465.05,
+          "kind": "ad"
+        },
+        {
+          "start": 11510.0,
+          "end": 11684.5,
+          "kind": "ad"
+        },
+        {
+          "start": 11687.0,
+          "end": 11703.0,
+          "kind": "ad_read"
+        },
+        {
+          "start": 11729.0,
+          "end": 11734.0,
+          "kind": "ad_read"
+        }
+      ],
+      "trained_on": "01fd20c24cd4357a"
+    },
+    {
+      "name": "recorder",
+      "detail": "the recorder's own break scan",
+      "breaks": [
+        {
+          "start": 262.0,
+          "end": 372.46,
+          "kind": "ad"
+        },
+        {
+          "start": 749.0,
+          "end": 871.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1244.5,
+          "end": 1380.0,
+          "kind": "ad"
+        },
+        {
+          "start": 1846.5,
+          "end": 1981.5,
+          "kind": "ad"
+        },
+        {
+          "start": 2413.5,
+          "end": 2550.06,
+          "kind": "ad"
+        },
+        {
+          "start": 3299.5,
+          "end": 3419.5,
+          "kind": "ad"
+        },
+        {
+          "start": 3700.0,
+          "end": 3810.0,
+          "kind": "ad"
+        },
+        {
+          "start": 3978.5,
+          "end": 4115.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4268.0,
+          "end": 4389.0,
+          "kind": "ad"
+        },
+        {
+          "start": 4656.0,
+          "end": 4800.0,
+          "kind": "ad"
+        },
+        {
+          "start": 5115.0,
+          "end": 5381.5,
+          "kind": "ad"
+        },
+        {
+          "start": 5508.0,
+          "end": 5678.61,
+          "kind": "ad"
+        },
+        {
+          "start": 6161.0,
+          "end": 6296.76,
+          "kind": "ad"
+        },
+        {
+          "start": 6577.0,
+          "end": 6716.0,
+          "kind": "ad"
+        },
+        {
+          "start": 6885.0,
+          "end": 7022.5,
+          "kind": "ad"
+        },
+        {
+          "start": 7399.0,
+          "end": 7532.0,
+          "kind": "ad"
+        },
+        {
+          "start": 7600.0,
+          "end": 7734.71,
+          "kind": "ad"
+        },
+        {
+          "start": 8088.0,
+          "end": 8221.46,
+          "kind": "ad"
+        },
+        {
+          "start": 8559.0,
+          "end": 8679.5,
+          "kind": "ad"
+        },
+        {
+          "start": 8893.0,
+          "end": 9014.0,
+          "kind": "ad"
+        },
+        {
+          "start": 9271.0,
+          "end": 9392.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10051.0,
+          "end": 10180.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10844.5,
+          "end": 10916.06,
+          "kind": "ad"
+        },
+        {
+          "start": 11102.0,
+          "end": 11237.51,
+          "kind": "ad"
+        },
+        {
+          "start": 11392.91,
+          "end": 11465.05,
+          "kind": "ad"
+        },
+        {
+          "start": 11510.0,
+          "end": 11684.5,
+          "kind": "ad"
+        }
+      ]
+    },
+    {
+      "name": "viewer",
+      "detail": "where a viewer corrected a break skip: spots to review, not breaks",
+      "breaks": [
+        {
+          "start": 0.0,
+          "end": 47.463500882999995,
+          "kind": "ad"
+        },
+        {
+          "start": 104.502790959,
+          "end": 139.50279095899998,
+          "kind": "ad"
+        },
+        {
+          "start": 217.501536109,
+          "end": 252.501536109,
+          "kind": "ad"
+        },
+        {
+          "start": 851.0,
+          "end": 891.0,
+          "kind": "ad"
+        },
+        {
+          "start": 2661.074709166,
+          "end": 2726.1555766,
+          "kind": "ad"
+        },
+        {
+          "start": 2739.328303099,
+          "end": 2789.778737166,
+          "kind": "ad"
+        },
+        {
+          "start": 3399.5,
+          "end": 3466.929363658,
+          "kind": "ad"
+        },
+        {
+          "start": 3790.0,
+          "end": 3871.761035592,
+          "kind": "ad"
+        },
+        {
+          "start": 4248.485682333,
+          "end": 4283.485682333,
+          "kind": "ad"
+        },
+        {
+          "start": 4369.0,
+          "end": 4437.956390592,
+          "kind": "ad"
+        },
+        {
+          "start": 4922.711163541,
+          "end": 5004.676301427,
+          "kind": "ad"
+        },
+        {
+          "start": 5361.5,
+          "end": 5401.5,
+          "kind": "ad"
+        },
+        {
+          "start": 5416.712073741,
+          "end": 5451.712073741,
+          "kind": "ad"
+        },
+        {
+          "start": 6038.013361925,
+          "end": 6103.013361925,
+          "kind": "ad"
+        },
+        {
+          "start": 6276.76,
+          "end": 6316.76,
+          "kind": "ad"
+        },
+        {
+          "start": 7512.0,
+          "end": 7552.0,
+          "kind": "ad"
+        },
+        {
+          "start": 7714.71,
+          "end": 7829.500241467,
+          "kind": "ad"
+        },
+        {
+          "start": 8081.449254233,
+          "end": 8116.449254233,
+          "kind": "ad"
+        },
+        {
+          "start": 8201.46,
+          "end": 8268.769815609,
+          "kind": "ad"
+        },
+        {
+          "start": 8659.5,
+          "end": 8741.539761169,
+          "kind": "ad"
+        },
+        {
+          "start": 8994.0,
+          "end": 9075.480158624,
+          "kind": "ad"
+        },
+        {
+          "start": 9123.376703409,
+          "end": 9158.376703409,
+          "kind": "ad"
+        },
+        {
+          "start": 9223.050499641,
+          "end": 9294.212177232,
+          "kind": "ad"
+        },
+        {
+          "start": 9372.0,
+          "end": 9453.112025967,
+          "kind": "ad"
+        },
+        {
+          "start": 9709.297007758,
+          "end": 9744.297007758,
+          "kind": "ad"
+        },
+        {
+          "start": 9763.783554059,
+          "end": 9814.133531499,
+          "kind": "ad"
+        },
+        {
+          "start": 9828.530825858,
+          "end": 9978.507921867,
+          "kind": "ad"
+        },
+        {
+          "start": 10160.0,
+          "end": 10200.0,
+          "kind": "ad"
+        },
+        {
+          "start": 10210.170932014,
+          "end": 10245.170932014,
+          "kind": "ad"
+        },
+        {
+          "start": 10276.435219643,
+          "end": 10342.920357934,
+          "kind": "ad"
+        },
+        {
+          "start": 10568.482336592,
+          "end": 10861.5139173,
+          "kind": "ad"
+        }
+      ]
+    }
+  ]
+}
